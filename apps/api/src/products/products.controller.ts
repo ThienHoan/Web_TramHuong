@@ -130,7 +130,7 @@ export class ProductsController {
     body: {
       ids: string[];
       action: 'delete' | 'archive' | 'restore' | 'update_category';
-      payload?: any;
+      payload?: { category?: string };
     },
   ) {
     return this.productsService.bulkUpdate(body.ids, body.action, body.payload);

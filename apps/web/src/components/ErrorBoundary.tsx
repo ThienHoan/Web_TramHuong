@@ -1,6 +1,7 @@
 'use client';
 
 import { Component, ReactNode } from 'react';
+import * as Sentry from '@sentry/nextjs';
 import { Link } from '@/i18n/routing';
 import { AppIcon } from "@/components/icons/AppIcon";
 
@@ -32,10 +33,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         // Log to console for debugging
         console.error('ErrorBoundary caught an error:', error, errorInfo);
 
-        // TODO: Send to error tracking service (Sentry, etc.)
-        // if (typeof window !== 'undefined') {
-        //     Sentry.captureException(error);
-        // }
+        // No-op until NEXT_PUBLIC_SENTRY_DSN is set (see instrumentation-client.ts).
+        Sentry.captureException(error, {
+            contexts: { react: { componentStack: errorInfo.componentStack ?? '' } },
+        });
     }
 
     handleReload = () => {

@@ -13,8 +13,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Lint + build check from ci.yml. If either app fails, nothing is built or deployed.
+  checks:
+    name: Lint and Build Check
+    uses: ./.github/workflows/ci.yml
+
   build:
     name: Build and Push Docker Images
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -137,6 +143,7 @@ jobs:
             NEXT_PUBLIC_BANK_NAME=${{ env.NEXT_PUBLIC_BANK_NAME }}
             NEXT_PUBLIC_ZALO_URL=${{ env.NEXT_PUBLIC_ZALO_URL }}
             NEXT_PUBLIC_MESSENGER_URL=${{ env.NEXT_PUBLIC_MESSENGER_URL }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ env.NEXT_PUBLIC_SENTRY_DSN }}
 
   deploy:
     name: Deploy to VPS

@@ -126,7 +126,7 @@ export class OrdersController {
     }
 
     const { success, reason } = await this.ordersService.verifyPayment(
-      content,
+      String(content),
       Number(transferAmount),
       String(id),
     );

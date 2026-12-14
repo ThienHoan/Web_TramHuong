@@ -16,6 +16,7 @@
     "test:checkout": "node --test scripts/test-checkout-attempt.cjs",
     "test:auth-provider": "node --test scripts/test-auth-provider.cjs",
     "test:blog": "node --test scripts/test-blog.cjs",
+    "test:profile": "node --test scripts/test-profile.cjs",
     "test:locale-routing": "node --test scripts/test-locale-routing.cjs",
     "test:upgrade": "node --test scripts/test-upgrade.cjs"
   },
@@ -31,6 +32,7 @@
     "@radix-ui/react-separator": "^1.1.8",
     "@radix-ui/react-slot": "^1.2.4",
     "@radix-ui/react-tabs": "^1.1.13",
+    "@sentry/nextjs": "^11.27.0",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.89.0",
     "@types/sanitize-html": "^2.16.2",
@@ -78,7 +80,8 @@
       "browserslist@^4": "^4.28.7",
       "baseline-browser-mapping@^2": "^2.11.0",
       "@babel/core@^7": "^7.29.1",
-      "sharp": "0.34.5"
+      "sharp": "0.34.5",
+      "rollup@^4": "4.70.0"
     }
   }
 }

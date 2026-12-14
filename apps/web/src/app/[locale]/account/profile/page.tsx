@@ -1,267 +1,120 @@
-'use client';
+"use client";
 
-import Image from 'next/image';
-
-import { useEffect, useState } from 'react';
-import { useAuth } from '@/components/providers/AuthProvider';
-import { getProfile, updateProfile, setAccessToken } from '@/lib/api-client';
-import { useRouter } from '@/i18n/routing';
-import AccountNavigation from '@/components/layout/AccountNavigation';
-import { ShopFooter, ShopHeader } from '@/components/layout/ShopChrome';
-
-import LocationSelector from '@/components/checkout/LocationSelector';
-import '@/components/checkout/checkout.css';
-
-import { toast } from 'sonner';
-import { AppIcon } from "@/components/icons/AppIcon";
-import { useBilingual } from '@/hooks/useBilingual';
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/components/providers/AuthProvider";
+import { useRouter } from "@/i18n/routing";
+import AccountNavigation from "@/components/layout/AccountNavigation";
+import { ShopFooter, ShopHeader } from "@/components/layout/ShopChrome";
+import ProfileEditor, {
+  ProfileHeading,
+} from "@/components/account/ProfileEditor";
+import { ProfileSkeleton } from "@/components/account/ProfileSkeleton";
+import { Button } from "@/components/ui/button";
+import { useBilingual } from "@/hooks/useBilingual";
+import { authService } from "@/services/auth-service";
+import type { UserProfile } from "@/types/user";
+import "@/components/account/profile.css";
 
 export default function ProfilePage() {
-    const { t } = useBilingual();
-    const { session, refreshProfile, loading: authLoading } = useAuth();
-    const router = useRouter();
-    const [dataLoading, setDataLoading] = useState(true);
-    const [saving, setSaving] = useState(false);
+  const { t } = useBilingual();
+  const { session, refreshProfile, loading: authLoading } = useAuth();
+  const router = useRouter();
+  const userId = session?.user.id;
+  const activeOwner = useRef<string | undefined>(undefined);
+  const [attempt, setAttempt] = useState(0);
+  const [loaded, setLoaded] = useState<{
+    owner?: string;
+    attempt: number;
+    profile?: UserProfile;
+    error?: boolean;
+  }>({ attempt: -1 });
 
-    const [formData, setFormData] = useState({
-        full_name: '',
-        phone_number: '',
-        avatar_url: '',
-        province: '',
-        district: '',
-        ward: '',
-        street_address: ''
-    });
-
-    useEffect(() => {
-        if (authLoading) return;
-
-        if (!session) {
-            router.push('/login');
-            return;
-        }
-
-        setAccessToken(session.access_token);
-
-        getProfile().then(profileData => {
-                if (profileData) {
-                    setFormData({
-                        full_name: profileData.full_name || '',
-                        phone_number: profileData.phone_number || '',
-                        avatar_url: profileData.avatar_url || '',
-                        province: profileData.province || '',
-                        district: profileData.district || '',
-                        ward: profileData.ward || '',
-                        street_address: profileData.street_address || ''
-                    });
-
-                }
-                setDataLoading(false);
-            })
-            .catch(err => {
-                console.error(err);
-                setDataLoading(false);
-            });
-    }, [session, router, authLoading]);
-
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+  useEffect(() => {
+    if (authLoading) return;
+    if (!userId) {
+      router.replace("/login");
+      return;
+    }
+    activeOwner.current = userId;
+    const abort = new AbortController();
+    authService
+      .getProfile(abort.signal)
+      .then((profile) => {
+        if (!profile?.id || profile.id !== userId)
+          throw new Error("Profile unavailable");
+        if (!abort.signal.aborted)
+          setLoaded({ owner: userId, attempt, profile });
+      })
+      .catch(() => {
+        if (!abort.signal.aborted)
+          setLoaded({ owner: userId, attempt, error: true });
+      });
+    return () => {
+      activeOwner.current = undefined;
+      abort.abort();
     };
+  }, [authLoading, userId, attempt, router]);
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setSaving(true);
-        try {
-            await updateProfile(formData);
-            await refreshProfile();
-            toast.success(t("Đã cập nhật hồ sơ.", "Your profile has been updated."));
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            // router.refresh(); // Removed to prevent session kick and delay
-        } catch (error: unknown) {
-            toast.error(error instanceof Error ? error.message : t("Cập nhật thất bại", "Could not update your profile"));
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        } finally {
-            setSaving(false);
-        }
-    };
-
-    if (authLoading || dataLoading) return (
-        <div className="atelier-page bg-trad-bg-light min-h-screen flex flex-col font-display selection:bg-trad-primary selection:text-white">
-            <ShopHeader />
-            <AccountNavigation />
-            <main className="flex-grow flex items-center justify-center">
-                <div className="w-12 h-12 border-4 border-trad-primary border-t-transparent rounded-full animate-spin"></div>
-            </main>
-            <ShopFooter />
-        </div>
-    );
-
-    return (
-        <div className="bg-trad-bg-light dark:bg-black text-trad-text-main font-display transition-colors duration-300 min-h-screen flex flex-col relative selection:bg-trad-primary selection:text-white">
-            {/* Background Patterns */}
-            <div className="absolute inset-0 opacity-40 pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/cream-paper.png')] mix-blend-multiply z-0"></div>
-
-            <ShopHeader />
-            <AccountNavigation />
-
-            <main className="relative z-10 container mx-auto px-4 py-12 max-w-6xl flex-grow">
-                <header className="mb-12 text-center">
-                    <h1 className="type-h1 text-trad-red-900 mb-3">{t("Hồ sơ của tôi", "My profile")}</h1>
-                    <p className="text-trad-text-muted italic font-serif text-lg">{t("Thông tin này được dùng khi bạn đặt hàng.", "These details are used when you check out.")}</p>
-                </header>
-
-                <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                    {/* Sidebar / Left Column */}
-                    <div className="lg:col-span-4 flex flex-col gap-8">
-                        <div className="bg-white dark:bg-stone-900 rounded-xl shadow-soft border border-trad-border-warm overflow-hidden relative group">
-                            <div className="absolute top-0 left-0 w-16 h-16 border-t-4 border-l-4 border-trad-gold opacity-20 rounded-tl-xl"></div>
-                            <div className="absolute bottom-0 right-0 w-16 h-16 border-b-4 border-r-4 border-trad-gold opacity-20 rounded-br-xl"></div>
-
-                            <div className="p-8 flex flex-col items-center text-center">
-                                <h2 className="type-h3 mb-2 text-trad-primary">{t("Ảnh đại diện", "Profile photo")}</h2>
-                                <p className="text-sm text-trad-text-muted mb-6">{t("Hiển thị trên tài khoản của bạn", "Shown on your account")}</p>
-
-                                <div className="relative w-40 h-40 mb-6 group cursor-pointer">
-                                    <div className="absolute inset-0 rounded-full border-2 border-trad-gold border-dashed animate-spin-slow opacity-50"></div>
-                                    <div className="absolute inset-2 rounded-full border-2 border-trad-primary shadow-glow overflow-hidden bg-gray-100">
-                                        {formData.avatar_url ? (
-                                            <Image
-                                                alt="User Avatar"
-                                                className="object-cover transition-transform duration-500 group-hover:scale-110"
-                                                src={formData.avatar_url}
-                                                fill
-                                                unoptimized
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full flex items-center justify-center bg-trad-bg-warm text-trad-primary text-4xl font-display font-bold">
-                                                {formData.full_name?.charAt(0) || 'T'}
-                                            </div>
-                                        )}
-                                    </div>
-                                    <button aria-label={t("Chỉnh sửa", "Edit")} type="button" className="absolute bottom-2 right-2 bg-trad-primary text-white p-2 rounded-full shadow-lg hover:bg-trad-red-900 transition-colors">
-                                        <AppIcon name="edit" className="text-sm" />
-                                    </button>
-                                </div>
-
-                                <div className="w-full mb-8">
-                                    <label className="block text-xs font-semibold uppercase tracking-wider text-trad-text-muted mb-2 text-left">{t("Đường dẫn ảnh đại diện", "Photo URL")}</label>
-                                    <input
-                                        name="avatar_url"
-                                        value={formData.avatar_url}
-                                        onChange={handleChange}
-                                        className="w-full bg-trad-bg-light border-b-2 border-trad-border-warm focus:border-trad-primary focus:ring-0 text-sm px-0 py-2 transition-colors placeholder-stone-400 focus:outline-none"
-                                        placeholder="https://..."
-                                        type="url"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="bg-white dark:bg-stone-900 rounded-xl shadow-soft p-8 border border-trad-border-warm">
-                            <h3 className="type-h4 mb-6 flex items-center gap-2 text-trad-text-main">
-                                <AppIcon name="person" className="text-trad-gold" />
-                                {t("Thông tin cá nhân", "Personal details")}
-                            </h3>
-                            <div className="space-y-5">
-                                <div className="group">
-                                    <label className="block text-sm font-medium text-trad-text-muted mb-1">{t("Họ và tên", "Full name")}</label>
-                                    <input
-                                        name="full_name"
-                                        value={formData.full_name}
-                                        onChange={handleChange}
-                                        className="block w-full rounded-md border-trad-border-warm shadow-sm focus:border-trad-gold focus:ring-trad-gold sm:text-sm py-3 transition-all group-hover:border-trad-gold"
-                                        type="text"
-                                        required
-                                    />
-                                </div>
-                                <div className="group">
-                                    <label className="block text-sm font-medium text-trad-text-muted mb-1">{t("Số điện thoại", "Phone number")}</label>
-                                    <input
-                                        name="phone_number"
-                                        value={formData.phone_number}
-                                        onChange={handleChange}
-                                        className="block w-full rounded-md border-trad-border-warm shadow-sm focus:border-trad-gold focus:ring-trad-gold sm:text-sm py-3 transition-all group-hover:border-trad-gold"
-                                        type="tel"
-                                        placeholder="0912..."
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Main Content / Right Column */}
-                    <div className="lg:col-span-8">
-                        <div className="bg-white dark:bg-stone-900 rounded-xl shadow-soft border border-trad-border-warm overflow-hidden h-full flex flex-col">
-                            <div className="relative h-48 w-full overflow-hidden bg-trad-bg-dark">
-                                <Image
-                                    alt=""
-                                    className="w-full h-full object-cover opacity-80 mix-blend-overlay"
-                                    src="/photos/profile.webp"
-                                    width={1000}
-                                    height={192}
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-black to-transparent"></div>
-                                <div className="absolute bottom-6 left-8">
-                                    <h2 className="type-h3 text-trad-primary mb-1 shadow-black drop-shadow-sm">{t("Địa chỉ giao hàng", "Delivery address")}</h2>
-                                    <p className="text-trad-text-main font-medium italic">{t("Địa chỉ này sẽ được điền sẵn khi đặt hàng.", "This address is filled in for you at checkout.")}</p>
-                                </div>
-                            </div>
-
-                            <div className="p-8 pt-4 flex-grow">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                                    <div className="col-span-full checkout-form"><LocationSelector initialProvince={formData.province} initialDistrict={formData.district} initialWard={formData.ward} onLocationChange={location => setFormData(prev => ({ ...prev, province: location.province, district: location.district, ward: location.ward }))} /></div>
-                                    <div className="col-span-1 md:col-span-2">
-                                        <label className="block text-sm font-semibold text-trad-text-muted mb-2">{t("Địa chỉ cụ thể", "Street address")}</label>
-                                        <div className="relative group">
-                                            <AppIcon name="home" className="absolute left-3 top-3 text-stone-400 group-focus-within:text-trad-primary transition-colors" />
-                                            <input
-                                                name="street_address"
-                                                value={formData.street_address}
-                                                onChange={handleChange}
-                                                className="block w-full rounded-lg border-trad-border-warm bg-trad-bg-light text-trad-text-main shadow-sm focus:border-trad-primary focus:ring-trad-primary sm:text-sm py-3 pl-10"
-                                                type="text"
-                                                placeholder="123 Nguyen Hue..."
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="bg-trad-amber-50 border-l-4 border-trad-gold p-4 rounded-r-md mb-8 flex items-start gap-3">
-                                    <AppIcon name="place" className="text-trad-gold mt-0.5" />
-                                    <div>
-                                        <p className="text-sm font-medium text-trad-text-main">{t("Địa chỉ hiện tại:", "Current address:")}</p>
-                                        <p className="text-sm text-trad-text-main/80">
-                                            {[formData.street_address, formData.ward, formData.district, formData.province].filter(Boolean).join(', ') || t("Chưa có thông tin địa chỉ chi tiết.", "No address saved yet.")}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="border-t border-trad-border-warm pt-6 flex justify-end">
-                                    <button
-                                        type="submit"
-                                        disabled={saving}
-                                        className="bg-trad-primary hover:bg-trad-red-900 text-white px-8 py-3 rounded-lg shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-2 font-display font-medium text-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                                    >
-                                        {saving ? (
-                                            <>
-                                                <span className="w-5 h-5 border-2 border-white/50 border-t-white rounded-full animate-spin"></span>
-                                                {t("Đang lưu…", "Saving…")}
-                                            </>
-                                        ) : (
-                                            <>
-                                                <AppIcon name="save" className="" />
-                                                {t("Lưu thay đổi", "Save changes")}
-                                            </>
-                                        )}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </main>
-
-            <ShopFooter />
-        </div>
-    );
+  const ready =
+    !authLoading &&
+    userId &&
+    loaded.owner === userId &&
+    loaded.attempt === attempt;
+  const syncHeader = () => {
+    if (activeOwner.current === userId)
+      void refreshProfile().catch(() => undefined);
+  };
+  return (
+    <div className="atelier-page profile-page">
+      <ShopHeader />
+      <AccountNavigation />
+      <main className="profile-main" id="main-content">
+        <ProfileHeading />
+        {!ready ? (
+          <ProfileSkeleton />
+        ) : loaded.error || !loaded.profile ? (
+          <section className="profile-load-error" role="alert">
+            <h2>{t("Chưa tải được hồ sơ", "Could not load your profile")}</h2>
+            <p>
+              {t(
+                "Hãy kiểm tra kết nối và thử lại để xem thông tin đã lưu.",
+                "Check your connection and try again to view your saved details.",
+              )}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setAttempt((value) => value + 1)}
+            >
+              {t("Thử tải lại", "Try again")}
+            </Button>
+          </section>
+        ) : (
+          <ProfileEditor
+            key={loaded.profile.id}
+            profile={{
+              ...loaded.profile,
+              email: loaded.profile.email || session?.user.email || "",
+            }}
+            onSavePersonal={async (details) => {
+              await authService.updateProfile(details);
+              syncHeader();
+            }}
+            onSaveAddress={authService.updateProfile}
+            onUploadAvatar={async (file) => {
+              const result = await authService.uploadAvatar(file);
+              syncHeader();
+              return result;
+            }}
+            onRemoveAvatar={async () => {
+              const result = await authService.removeAvatar();
+              syncHeader();
+              return result;
+            }}
+          />
+        )}
+      </main>
+      <ShopFooter />
+    </div>
+  );
 }

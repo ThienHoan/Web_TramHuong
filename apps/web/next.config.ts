@@ -1,4 +1,5 @@
 import createNextIntlPlugin from 'next-intl/plugin';
+import { withSentryConfig } from '@sentry/nextjs/config';
 
 const withNextIntl = createNextIntlPlugin();
 
@@ -26,6 +27,18 @@ const nextConfig: import('next').NextConfig = {
             {
                 protocol: 'https' as const,
                 hostname: 'rzbcqbbkjbylvdpoixhp.supabase.co',
+            },
+            {
+                protocol: 'https' as const,
+                hostname: 'static.kinhtedouong.vn',
+            },
+            {
+                protocol: 'https' as const,
+                hostname: 'file.hstatic.net',
+            },
+            {
+                protocol: 'https' as const,
+                hostname: 'encrypted-tbn0.gstatic.com',
             },
         ],
         // Modern image formats for better compression
@@ -72,4 +85,12 @@ const nextConfig: import('next').NextConfig = {
     },
 };
 
-export default withNextIntl(nextConfig);
+// Source maps are uploaded only when SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT
+// are set at build time; otherwise the build behaves as before.
+export default withSentryConfig(withNextIntl(nextConfig), {
+    org: process.env.SENTRY_ORG,
+    project: process.env.SENTRY_PROJECT,
+    authToken: process.env.SENTRY_AUTH_TOKEN,
+    silent: !process.env.CI,
+    telemetry: false,
+});

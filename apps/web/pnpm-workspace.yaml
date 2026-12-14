@@ -20,3 +20,5 @@ overrides:
   # Next bundles its own sharp ^0.35, whose Alpine x64 binary needs x86-64-v2; the VPS CPU
   # lacks it, so the image optimizer silently served full-size originals. Same pin as the API.
   sharp: '0.34.5'
+  # Sentry's build plugin pulls rollup; pin to a release older than pnpm's minimumReleaseAge.
+  'rollup@^4': '4.70.0'

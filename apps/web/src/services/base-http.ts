@@ -25,6 +25,8 @@ export const getHeaders = () => {
 
 export async function fetchWithAuth<T = unknown>(url: string, options: RequestInit = {}): Promise<T> {
     const headers = { ...getHeaders(), ...(options.headers as Record<string, string>) };
+    // Let the browser supply the multipart boundary for file uploads.
+    if (typeof FormData !== 'undefined' && options.body instanceof FormData) delete headers['Content-Type'];
     const res = await fetch(url, { ...options, headers });
 
     if (!res.ok) {
