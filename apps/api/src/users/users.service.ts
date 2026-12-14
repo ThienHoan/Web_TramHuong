@@ -105,6 +105,8 @@ export class UsersService {
       avatar_url?: string;
     },
   ) {
+    if (!data || typeof data !== 'object' || Array.isArray(data))
+      throw new BadRequestException('Invalid profile');
     const client = this.supabase.getClient();
     const {
       full_name,
@@ -126,6 +128,41 @@ export class UsersService {
         avatar_url,
       }).filter(([, value]) => value !== undefined),
     );
+    for (const [key, value] of Object.entries(safeData)) {
+      const max =
+        key === 'full_name'
+          ? 120
+          : key === 'phone_number'
+            ? 32
+            : key === 'street_address'
+              ? 300
+              : key === 'avatar_url'
+                ? 2048
+                : 200;
+      if (typeof value !== 'string' || value.trim().length > max)
+        throw new BadRequestException(`Invalid ${key}`);
+      safeData[key] = value.trim();
+    }
+    if (safeData.full_name !== undefined && !safeData.full_name)
+      throw new BadRequestException('Full name is required');
+    const phone = safeData.phone_number;
+    if (
+      phone &&
+      (!/^\+?[\d ().-]+$/.test(phone) ||
+        phone.replace(/\D/g, '').length < 7 ||
+        phone.replace(/\D/g, '').length > 15)
+    )
+      throw new BadRequestException('Invalid phone number');
+    if (safeData.avatar_url) {
+      try {
+        const url = new URL(safeData.avatar_url);
+        if (url.protocol !== 'https:' || url.username || url.password)
+          throw new Error();
+      } catch {
+        throw new BadRequestException('Invalid avatar URL');
+      }
+    }
+    if (!Object.keys(safeData).length) return { success: true };
     const { error } = await client.from('users').update(safeData).eq('id', id);
 
     if (error) {

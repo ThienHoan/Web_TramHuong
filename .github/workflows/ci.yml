@@ -1,10 +1,13 @@
 name: CI/CD Pipeline
 
 on:
+  # Pushes to main run these checks from deploy.yml instead, so a failed check blocks the deploy.
   push:
-    branches: [ "main", "develop" ]
+    branches: [ "develop" ]
   pull_request:
     branches: [ "main", "develop" ]
+  # Lets deploy.yml call this workflow as its first step.
+  workflow_call:
 
 jobs:
   # Job 1: Quality Check for API

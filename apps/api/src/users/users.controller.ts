@@ -8,7 +8,15 @@ import {
   UseGuards,
   Request,
   BadRequestException,
+  Post,
+  Delete,
+  UploadedFile,
+  UseInterceptors,
+  UnauthorizedException,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
+import { ProfileAvatarService } from './profile-avatar.service';
 import type { Request as ExpressRequest } from 'express';
 import { UsersService } from './users.service';
 import { OrdersService } from '../orders/orders.service';
@@ -43,6 +51,7 @@ export class UsersController {
   constructor(
     private readonly usersService: UsersService,
     private readonly ordersService: OrdersService,
+    private readonly avatars: ProfileAvatarService,
   ) {}
 
   @Get('profile')
@@ -78,6 +87,30 @@ export class UsersController {
       search,
       role,
     });
+  }
+
+  @Post('profile/avatar')
+  @Roles(Role.CUSTOMER, Role.ADMIN, Role.STAFF)
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 2 * 1024 * 1024, files: 1, fields: 0 },
+    }),
+  )
+  async uploadAvatar(
+    @UploadedFile() file: Express.Multer.File,
+    @Request() req: AuthenticatedRequest,
+  ) {
+    if (!req.user?.id) throw new UnauthorizedException();
+    if (!file) throw new BadRequestException('Hãy chọn ảnh đại diện.');
+    return this.avatars.upload(req.user.id, file);
+  }
+
+  @Delete('profile/avatar')
+  @Roles(Role.CUSTOMER, Role.ADMIN, Role.STAFF)
+  async removeAvatar(@Request() req: AuthenticatedRequest) {
+    if (!req.user?.id) throw new UnauthorizedException();
+    return this.avatars.remove(req.user.id);
   }
 
   @Get(':id')

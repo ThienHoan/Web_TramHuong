@@ -10,6 +10,19 @@ import { randomUUID } from 'node:crypto';
 import { downloadPublicImage } from './remote-image';
 import { Database } from '../common/types/database.types';
 
+/** True only for JPEG, PNG or WebP magic bytes (the formats sharp may decode here). */
+export function hasSafeRasterSignature(buffer: Buffer): boolean {
+  if (!buffer || buffer.length < 12) return false;
+  const jpeg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  const png = buffer
+    .subarray(0, 8)
+    .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  const webp =
+    buffer.toString('ascii', 0, 4) === 'RIFF' &&
+    buffer.toString('ascii', 8, 12) === 'WEBP';
+  return jpeg || png || webp;
+}
+
 @Injectable()
 export class StorageService {
   private supabase: SupabaseClient<Database>;
@@ -55,6 +68,77 @@ export class StorageService {
     return this.storeOptimizedImage(file.buffer);
   }
 
+  async uploadAvatar(
+    userId: string,
+    file: Express.Multer.File,
+  ): Promise<{ url: string; path: string }> {
+    if (!/^[a-f0-9-]{36}$/i.test(userId))
+      throw new BadRequestException('Invalid user');
+    if (
+      !file?.buffer?.length ||
+      file.size > 2 * 1024 * 1024 ||
+      file.buffer.length > 2 * 1024 * 1024
+    )
+      throw new BadRequestException(
+        'Ảnh phải có dung lượng từ 1 byte đến 2 MB.',
+      );
+    if (
+      !['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype) ||
+      !hasSafeRasterSignature(file.buffer)
+    )
+      throw new BadRequestException('Hãy chọn ảnh JPG, PNG hoặc WebP.');
+    let buffer: Buffer;
+    try {
+      const image = sharp(file.buffer, {
+        limitInputPixels: 16_000_000,
+        animated: false,
+        failOn: 'error',
+      });
+      const metadata = await image.metadata();
+      if (
+        !['jpeg', 'png', 'webp'].includes(metadata.format || '') ||
+        (metadata.pages || 1) > 1
+      )
+        throw new Error('Unsupported image');
+      buffer = await image
+        .rotate()
+        .resize(512, 512, { fit: 'cover' })
+        .webp({ quality: 82 })
+        .toBuffer();
+    } catch {
+      throw new BadRequestException(
+        'Không đọc được ảnh. Hãy chọn ảnh JPG, PNG hoặc WebP hợp lệ.',
+      );
+    }
+    // Reuse the existing public image bucket; customer files have their own namespace.
+    const path = `avatars/${userId}/${randomUUID()}.webp`;
+    const bucket = this.supabase.storage.from(this.BUCKET_NAME);
+    const { error } = await bucket.upload(path, buffer, {
+      contentType: 'image/webp',
+      cacheControl: '31536000',
+      upsert: false,
+    });
+    if (error) throw new BadRequestException('Chưa lưu được ảnh đại diện.');
+    return { path, url: bucket.getPublicUrl(path).data.publicUrl };
+  }
+
+  async deleteOwnedAvatar(userId: string, url: string): Promise<void> {
+    // Never follow or delete a customer-supplied external URL or another user's file.
+    const base = this.supabase.storage
+      .from(this.BUCKET_NAME)
+      .getPublicUrl(`avatars/${userId}/`).data.publicUrl;
+    if (
+      !url.startsWith(base) ||
+      !/^[a-f0-9-]{36}\.webp$/i.test(url.slice(base.length))
+    )
+      return;
+    const path = `avatars/${userId}/${url.slice(base.length)}`;
+    const { error } = await this.supabase.storage
+      .from(this.BUCKET_NAME)
+      .remove([path]);
+    if (error) throw new BadRequestException('Chưa dọn được ảnh đại diện cũ.');
+  }
+
   async importRemoteImage(
     source: string,
   ): Promise<{ url: string; path: string; reused?: boolean }> {
@@ -79,6 +163,12 @@ export class StorageService {
   ): Promise<{ url: string; path: string }> {
     let main: Buffer;
     let thumbnail: Buffer;
+    // Checked before sharp sees the bytes: AVIF/HEIF/SVG/GIF/TIFF decoders in the
+    // pinned sharp 0.34.5 have known CVEs, so only JPEG, PNG and WebP reach libvips.
+    if (!hasSafeRasterSignature(buffer))
+      throw new BadRequestException(
+        'Không đọc được ảnh. Hãy dùng JPEG, PNG hoặc WebP hợp lệ.',
+      );
     try {
       const image = sharp(buffer, {
         limitInputPixels: 60_000_000,
@@ -86,9 +176,7 @@ export class StorageService {
         failOn: 'error',
       });
       const metadata = await image.metadata();
-      if (
-        !['jpeg', 'png', 'webp', 'avif', 'heif'].includes(metadata.format || '')
-      )
+      if (!['jpeg', 'png', 'webp'].includes(metadata.format || ''))
         throw new Error('Unsupported image');
       main = await image
         .rotate()
@@ -111,7 +199,7 @@ export class StorageService {
         .toBuffer();
     } catch {
       throw new BadRequestException(
-        'Không đọc được ảnh. Hãy dùng JPEG, PNG, WebP hoặc AVIF hợp lệ.',
+        'Không đọc được ảnh. Hãy dùng JPEG, PNG hoặc WebP hợp lệ.',
       );
     }
     const path = `products/optimized/${randomUUID()}.webp`;

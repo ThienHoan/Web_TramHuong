@@ -77,7 +77,7 @@ export default function TraditionalHeader() {
           aria-hidden="true"
         />
         <div className="max-w-10xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="tp-header-inner flex items-center justify-between h-20">
+          <div className="tp-header-inner flex items-center justify-between h-16 md:h-20">
             <Link href="/" className="atelier-brand" aria-label="Thiên Phúc — Trang chủ"><BrandLockup /></Link>
 
             {/* Desktop Nav */}
@@ -120,7 +120,7 @@ export default function TraditionalHeader() {
                 className="tp-search-trigger relative group"
                 aria-label="Tìm kiếm sản phẩm"
               >
-                <div className="pl-10 pr-4 py-2 bg-trad-bg-warm border border-trad-border-warm rounded-full text-sm text-left w-40 text-trad-text-muted/70 cursor-pointer group-hover:border-trad-primary transition-colors">
+                <div className="pl-10 pr-4 py-2 bg-trad-bg-warm border border-trad-border-warm rounded-full text-sm text-left w-40 text-trad-text-muted cursor-pointer group-hover:border-trad-primary transition-colors">
                   Tìm kiếm...
                 </div>
                 <AppIcon name="search" className="absolute left-3 top-2.5 text-trad-text-muted !text-[18px] group-hover:text-trad-primary transition-colors" />

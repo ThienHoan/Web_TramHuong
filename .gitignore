@@ -52,3 +52,7 @@ ops/automation/*.env
 ops/automation/data/
 
 mcp.json
+
+# Local AI agent files
+.agent/
+apps/web/AGENTS.md
