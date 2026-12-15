@@ -30,12 +30,12 @@ export default function Header() {
         <header className={headerClass}>
             <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
                 {/* Logo / Home */}
-                <Link href="/" className="text-xl font-bold tracking-widest uppercase font-zen-display">
+                <Link href="/" className="text-xl font-bold tracking-widest uppercase font-serif">
                     <BrandLockup compact inverse={!isHome} locale="en" />
                 </Link>
 
                 {/* Navigation */}
-                <nav className="hidden md:flex gap-8 text-sm font-light font-zen-sans tracking-wide">
+                <nav className="hidden md:flex gap-8 text-sm font-light font-display tracking-wide">
                     <Link href="/products" className={linkHoverClass}>Products</Link>
                     <Link href="/contact" className={linkHoverClass}>Contact</Link>
                 </nav>

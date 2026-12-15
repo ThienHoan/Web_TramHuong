@@ -307,6 +307,13 @@ export default function TraditionalHeader() {
               </Link>
               <Link
                 className="text-trad-text-main hover:text-trad-primary font-medium py-3 border-b border-trad-border-warm/50"
+                href="/about"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Giới Thiệu
+              </Link>
+              <Link
+                className="text-trad-text-main hover:text-trad-primary font-medium py-3 border-b border-trad-border-warm/50"
                 href="/contact"
                 onClick={() => setIsMenuOpen(false)}
               >

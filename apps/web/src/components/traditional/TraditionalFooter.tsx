@@ -6,6 +6,7 @@ import { BrandLockup, BRAND } from "@/components/brand/BrandIdentity";
 
 import { SHOP_CONTACT } from '@/lib/legal';
 import { LegalLinks } from "@/components/legal/LegalLinks";
+import { SellerInfo } from "@/components/legal/SellerInfo";
 
 export default function TraditionalFooter() {
   return (
@@ -58,6 +59,9 @@ export default function TraditionalFooter() {
                 <Link href="/products">Bộ sưu tập trầm hương</Link>
               </li>
               <li>
+                <Link href="/about">Về Thiên Phúc</Link>
+              </li>
+              <li>
                 <Link href="/blog">Chuyện hương trầm</Link>
               </li>
               <li>
@@ -79,6 +83,7 @@ export default function TraditionalFooter() {
           </div>
         </div>
         <LegalLinks />
+        <SellerInfo />
         <div className="brand-footer-signature" aria-hidden="true">
           <span>Thiên Phúc.</span>
           <span>

@@ -117,7 +117,7 @@ export default function ZenProductDetail({ product, relatedProducts }: { product
                 onClick: () => router.push('/checkout')
             },
             duration: 3000,
-            className: 'font-manrope'
+            className: 'font-display'
         });
     };
 
@@ -175,7 +175,7 @@ export default function ZenProductDetail({ product, relatedProducts }: { product
     };
 
     return (
-        <div className="bg-zen-green-50 dark:bg-[#182111] text-zen-green-text dark:text-white font-manrope antialiased transition-colors duration-300 min-h-screen flex flex-col">
+        <div className="bg-zen-green-50 dark:bg-[#182111] text-zen-green-text dark:text-white font-display antialiased transition-colors duration-300 min-h-screen flex flex-col">
 
             <main className="flex-grow pt-8 pb-20">
                 <div className="pt-24 flex h-full grow flex-col max-w-7xl mx-auto px-6 lg:px-8">

@@ -1,8 +1,16 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { absoluteUrl } from '@/lib/seo';
+
+// AI search/assistant and training crawlers (GPTBot, OAI-SearchBot, ChatGPT-User,
+// ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Google-Extended,
+// Applebot-Extended, ...) are intentionally allowed so AI answers can read and
+// recommend the shop. Only bulk scrapers with little benefit are refused.
+const BLOCKED_BOTS = [
+    'CCBot',
+    'Bytespider',
+];
 
 export default function robots(): MetadataRoute.Robots {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://tramhuongthienphuchue.com';
-
     return {
         rules: [
             {
@@ -10,44 +18,8 @@ export default function robots(): MetadataRoute.Robots {
                 allow: '/',
                 disallow: ['/admin/', '/vi/admin/', '/en/admin/', '/api/'],
             },
-            // Block AI training bots
-            {
-                userAgent: 'GPTBot',
-                disallow: '/',
-            },
-            {
-                userAgent: 'ChatGPT-User',
-                disallow: '/',
-            },
-            {
-                userAgent: 'Google-Extended',
-                disallow: '/',
-            },
-            {
-                userAgent: 'CCBot',
-                disallow: '/',
-            },
-            {
-                userAgent: 'anthropic-ai',
-                disallow: '/',
-            },
-            {
-                userAgent: 'ClaudeBot',
-                disallow: '/',
-            },
-            {
-                userAgent: 'Bytespider',
-                disallow: '/',
-            },
-            {
-                userAgent: 'Applebot-Extended',
-                disallow: '/',
-            },
-            {
-                userAgent: 'AmazonBot',
-                disallow: '/',
-            },
+            ...BLOCKED_BOTS.map(userAgent => ({ userAgent, disallow: '/' })),
         ],
-        sitemap: `${baseUrl}/sitemap.xml`,
+        sitemap: absoluteUrl('/sitemap.xml'),
     };
 }

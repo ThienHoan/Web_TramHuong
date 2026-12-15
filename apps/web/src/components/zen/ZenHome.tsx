@@ -12,7 +12,7 @@ import HomeHero from '../traditional/home/HomeHero';
 
 export default function ZenHome({ products, categories = [] }: { products: Product[]; categories?: Category[] }) {
     return (
-        <div className="bg-zen-50 dark:bg-zinc-950 font-zen-sans text-zen-800 antialiased selection:bg-zen-secondary selection:text-white">
+        <div className="bg-zen-50 dark:bg-zinc-950 font-display text-zen-800 antialiased selection:bg-zen-secondary selection:text-white">
 
             <div className="tp-home tp-zen-hero"><HomeHero locale="en" /></div>
 
@@ -58,7 +58,7 @@ export default function ZenHome({ products, categories = [] }: { products: Produ
                                     />
                                 </div>
                                 <div className="absolute -bottom-6 -left-6 bg-white dark:bg-zinc-800 p-4 shadow-lg hidden md:block max-w-[150px]">
-                                    <p className="font-zen-display italic text-sm text-zen-800 dark:text-gray-300">&quot;Patience is the only true method.&quot;</p>
+                                    <p className="font-serif italic text-sm text-zen-800 dark:text-gray-300">&quot;Patience is the only true method.&quot;</p>
                                 </div>
                             </div>
                             <div className="relative">

@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { Equals } from 'class-validator';
 
-export const LEGAL_POLICY_VERSION = '2026-11-06.draft';
+export const LEGAL_POLICY_VERSION = '2026-12-15';
 export class LegalAcceptanceDto {
   @Equals(true) accepted: true;
   @Equals(LEGAL_POLICY_VERSION) version: string;

@@ -61,10 +61,7 @@
    * next/font variables (Be Vietnam Pro + Playfair in vi, Montserrat + Cormorant in en). */
   --font-display: var(--font-ui, "Be Vietnam Pro"), sans-serif;
   --font-serif: var(--font-heading, "Playfair Display"), serif;
-  --font-zen-sans: var(--font-ui, "Montserrat"), sans-serif;
-  --font-zen-display: var(--font-heading, "Cormorant Garamond"), serif;
   --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-manrope: var(--font-display);
 
   /* Traditional Product List Brand Colors */
   --color-brand-red: #3d4b3e;

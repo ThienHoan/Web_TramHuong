@@ -1,5 +1,6 @@
 'use client';
 
+import ProductFaq from '@/components/product/ProductFaq';
 import FreeShippingProgress from '@/components/checkout/FreeShippingProgress';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
@@ -142,6 +143,7 @@ export default function TraditionalProductDetail({product,relatedProducts=[],ini
       <div className="pd-container">
         {specs.length>0 && <section className="pd-split" aria-labelledby="pd-specs-heading"><div className="pd-section-heading"><p className="pd-eyebrow">{t('Chi tiết','Details')}</p><h2 id="pd-specs-heading">{t('Thông số sản phẩm','Specifications')}</h2></div><dl className="pd-specs">{specs.map((spec,index)=><div key={index}><dt>{spec.key || t('Chi tiết','Detail')}</dt><dd>{spec.value}</dd></div>)}</dl></section>}
         <section className="pd-split" id="product-reviews" aria-labelledby="pd-reviews-heading"><div className="pd-section-heading"><p className="pd-eyebrow">{t('Từ người đã dùng','From our customers')}</p><h2 id="pd-reviews-heading">{t('Đánh giá sản phẩm','Customer reviews')}</h2></div><TraditionalProductReviews productId={product.id} initialReviews={initialReviews} onReviewSubmitted={async()=>{const {meta}=await getReviews(product.id);if(meta)setReviewStats(meta);}}/></section>
+        <ProductFaq en={en}/>
         {relatedProducts.length>0 && <section className="pd-related"><div className="pd-related-heading"><div><p className="pd-eyebrow">{t('Tiếp tục lựa chọn','Keep exploring')}</p><h2>{t('Sản phẩm liên quan','You may also like')}</h2></div><Link href="/products">{t('Xem tất cả','View all')}<ArrowUpRight size={17}/></Link></div><div className="shop-product-grid">{relatedProducts.map(item=><ShopProductCard key={item.id} product={item}/>)}</div></section>}
       </div>
     </main>

@@ -57,7 +57,7 @@ export default function ZenProductList({ products, pagination }: { products: Pro
     };
 
     return (
-        <div className="bg-zen-green-50 text-zen-green-text font-manrope antialiased selection:bg-zen-green-200 selection:text-zen-green-text min-h-screen">
+        <div className="bg-zen-green-50 text-zen-green-text font-display antialiased selection:bg-zen-green-200 selection:text-zen-green-text min-h-screen">
             <main className="flex flex-col w-full max-w-[1440px] mx-auto">
                 {/* Page Heading */}
                 <section className="pt-32 pb-12 px-6 lg:px-12 text-center animate-[fadeInUp_0.8s_ease-out_forwards]">

@@ -54,13 +54,6 @@ const config: Config = {
                 "zen-green-900": "#0a0f07",
                 "zen-green-accent": "#6d974e",
             },
-            fontFamily: {
-                "display": ["Noto Serif", "serif"],
-                "sans": ["Noto Sans", "sans-serif"],
-                "zen-display": ["var(--font-zen-display)", "serif"],
-                "zen-sans": ["var(--font-zen-sans)", "sans-serif"],
-                "manrope": ["var(--font-manrope)", "sans-serif"],
-            },
             letterSpacing: {
                 widest: '0.2em',
                 superwide: '0.3em',

@@ -189,6 +189,22 @@ export default async function PolicyPage({
                   {section.paragraphs.map((paragraph) => (
                     <p key={paragraph}>{paragraph}</p>
                   ))}
+                  {section.facts && (
+                    <dl className="legal-facts">
+                      {section.facts.map((fact) => (
+                        <div key={fact.label} className="legal-fact">
+                          <dt>{fact.label}</dt>
+                          <dd data-mono={fact.mono ? "true" : undefined}>
+                            {fact.href ? (
+                              <a href={fact.href}>{fact.value}</a>
+                            ) : (
+                              fact.value
+                            )}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
                 </div>
               </section>
             ))}

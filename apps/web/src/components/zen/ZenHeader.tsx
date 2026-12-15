@@ -20,7 +20,7 @@ export default function ZenHeader({ locale }: { locale: string }) {
             <nav className="tp-zen-header fixed w-full z-50 bg-zen-50/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-zen-200/50 dark:border-zinc-800 transition-colors duration-300">
                 <div className="max-w-[1920px] mx-auto px-6 lg:px-12 h-24 flex items-center justify-between">
                     <div className="flex items-center gap-12">
-                        <Link href="/" className="tp-zen-brand font-zen-display uppercase font-light text-zen-900 dark:text-white">
+                        <Link href="/" className="tp-zen-brand font-serif uppercase font-light text-zen-900 dark:text-white">
                             <BrandLockup locale="en" />
                         </Link>
                         <div className="hidden lg:flex items-center space-x-10 pl-8 border-l border-zen-200 dark:border-zinc-800 h-8">

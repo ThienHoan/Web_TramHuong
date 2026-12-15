@@ -49,15 +49,15 @@ const cormorantGaramond = Cormorant_Garamond({
   preload: false,
   weight: ['300', '400', '500', '600', '700'],
   style: ['normal', 'italic'],
-  variable: "--font-zen-display",
+  variable: "--font-en-serif",
   subsets: ["latin", "vietnamese"],
   display: 'swap',
 });
 
 const montserrat = Montserrat({
   preload: false,
-  weight: ['100', '200', '300', '400', '500'],
-  variable: "--font-zen-sans",
+  weight: ['100', '200', '300', '400', '500', '600', '700'],
+  variable: "--font-en-sans",
   subsets: ["latin", "vietnamese"],
   display: 'swap',
 });
@@ -180,7 +180,7 @@ export default async function RootLayout({
     <html lang={locale}>
       <body
         className={`${locale === 'vi' ? `${beVietnamPro.variable} ${playfairDisplay.variable}` : `${cormorantGaramond.variable} ${montserrat.variable}`} antialiased`}
-        style={locale === 'vi' ? undefined : { '--font-display': 'var(--font-zen-sans)', '--font-serif': 'var(--font-zen-display)' } as React.CSSProperties}
+        style={locale === 'vi' ? undefined : { '--font-display': 'var(--font-en-sans)', '--font-serif': 'var(--font-en-serif)' } as React.CSSProperties}
       >
         <NextTopLoader color="var(--color-trad-primary)" showSpinner={false} />
         <NextIntlClientProvider messages={messages} locale={locale} timeZone="Asia/Ho_Chi_Minh">

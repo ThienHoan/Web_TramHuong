@@ -1,7 +1,7 @@
 // Draft: change the version when the owner approves revised policy text.
 // Removing ".draft" also removes the draft notice and lets search engines index the pages.
 // Keep in step with apps/api/src/legal/legal-acceptance.ts.
-export const LEGAL_POLICY_VERSION = "2026-11-06.draft";
+export const LEGAL_POLICY_VERSION = "2026-12-15";
 export const LEGAL_POLICY_IS_DRAFT = LEGAL_POLICY_VERSION.endsWith(".draft");
 export const SHOP_CONTACT = {
   brand: "Thiên Phúc",
@@ -10,6 +10,21 @@ export const SHOP_CONTACT = {
   zaloUrl: "https://zalo.me/0356176878",
   facebookUrl: "https://www.facebook.com/hoann.thiens/",
   address: "153 Lý Thái Tổ, Hương Trà, Thành phố Huế",
+  // Seller identity (Điều 11 Luật TMĐT 122/2025), from the household business certificate.
+  legalName: "Hộ kinh doanh Đậu Trọng Hòa",
+  legalNameEn: "Dau Trong Hoa Household Business",
+  owner: "Đậu Trọng Hòa",
+  taxId: "040073028567",
+  registeredAddress: "67 Nguyễn Phúc Thái, Phường Kim Long, Thành phố Huế",
+  registeredOn: "12/01/2026",
+  registrationAuthority: {
+    vi: "Phòng Kinh tế, Hạ tầng và Đô thị, UBND phường Kim Long, Thành phố Huế",
+    en: "Economic, Infrastructure and Urban Affairs Office, Kim Long Ward People's Committee, Hue City",
+  },
+  registration: {
+    vi: "Giấy chứng nhận đăng ký hộ kinh doanh số 040073028567, đăng ký lần đầu ngày 12/01/2026, do Phòng Kinh tế, Hạ tầng và Đô thị, UBND phường Kim Long, Thành phố Huế cấp",
+    en: "Household business registration certificate No. 040073028567, first registered on 12/01/2026, issued by the Economic, Infrastructure and Urban Affairs Office, Kim Long Ward People's Committee, Hue City",
+  },
 } as const;
 export const legalAcceptance = () => ({
   accepted: true as const,
@@ -33,7 +48,17 @@ export const POLICY_TITLES: Record<PolicyKey, { vi: string; en: string }> = {
     en: "Data requests and complaints",
   },
 };
-export type LegalSection = { title: string; paragraphs: string[] };
+export type LegalFact = {
+  label: string;
+  value: string;
+  href?: string;
+  mono?: boolean;
+};
+export type LegalSection = {
+  title: string;
+  paragraphs: string[];
+  facts?: LegalFact[];
+};
 export function policySections(key: PolicyKey, en: boolean): LegalSection[] {
   const t = (vi: string, english: string) => (en ? english : vi);
   const section = (
@@ -44,10 +69,30 @@ export function policySections(key: PolicyKey, en: boolean): LegalSection[] {
     title: t(vi, english),
     paragraphs: paragraphs.map(([v, e]) => t(v, e)),
   });
-  const contact = section("Đầu mối liên hệ", "Contact point", [
-    `Thông tin liên hệ đang dùng trên website: ${SHOP_CONTACT.brand}; ${SHOP_CONTACT.address}; ${SHOP_CONTACT.email}; ${SHOP_CONTACT.phone}. Tên pháp lý, loại hình kinh doanh, mã số thuế và đầu mối phụ trách dữ liệu cần chủ cửa hàng xác nhận trước khi công bố chính thức.`,
-    `Current website contact: ${SHOP_CONTACT.brand}; ${SHOP_CONTACT.address}; ${SHOP_CONTACT.email}; ${SHOP_CONTACT.phone}. The seller must confirm its legal name, business registration, tax ID and data contact before publication.`,
-  ]);
+  const contact: LegalSection = {
+    ...section("Đầu mối liên hệ", "Contact point", [
+      "Chủ sở hữu website và người bán hàng. Yêu cầu về dữ liệu cá nhân, đơn hàng và khiếu nại gửi qua email hoặc số điện thoại dưới đây.",
+      "Website owner and seller. Send personal data, order and complaint requests to the email or phone number below.",
+    ]),
+    facts: [
+      { label: t("Người bán", "Seller"), value: t(SHOP_CONTACT.legalName, SHOP_CONTACT.legalNameEn) },
+      { label: t("Thương hiệu", "Brand"), value: SHOP_CONTACT.brand },
+      { label: t("Chủ hộ", "Owner"), value: SHOP_CONTACT.owner },
+      { label: t("Mã số thuế / Mã số HKD", "Tax ID / Business code"), value: SHOP_CONTACT.taxId, mono: true },
+      {
+        label: t("Đăng ký hộ kinh doanh", "Business registration"),
+        value: t(
+          `Đăng ký lần đầu ngày ${SHOP_CONTACT.registeredOn}`,
+          `First registered ${SHOP_CONTACT.registeredOn}`,
+        ),
+      },
+      { label: t("Nơi cấp", "Issued by"), value: t(SHOP_CONTACT.registrationAuthority.vi, SHOP_CONTACT.registrationAuthority.en) },
+      { label: t("Trụ sở đăng ký", "Registered office"), value: SHOP_CONTACT.registeredAddress },
+      { label: t("Cửa hàng", "Store"), value: SHOP_CONTACT.address },
+      { label: "Email", value: SHOP_CONTACT.email, href: `mailto:${SHOP_CONTACT.email}` },
+      { label: t("Điện thoại", "Phone"), value: SHOP_CONTACT.phone, href: `tel:${SHOP_CONTACT.phone}`, mono: true },
+    ],
+  };
   if (key === "privacy")
     return [
       contact,
@@ -107,8 +152,24 @@ export function policySections(key: PolicyKey, en: boolean): LegalSection[] {
         "Lưu trữ và quyền của bạn",
         "Retention and your rights",
         [
-          "Thời hạn lưu riêng cho tài khoản, liên hệ, đơn hàng, nhật ký và nghĩa vụ lưu chứng từ: [CHỦ CỬA HÀNG CẦN XÁC NHẬN]. Hiện không có bằng chứng về một lịch xóa tự động chung; bản nháp không cam kết tự xóa sau một số ngày nhất định.",
-          "Separate retention periods for accounts, contacts, orders, logs and legally required records: [SELLER CONFIRMATION REQUIRED]. A general automatic deletion schedule has not been established; this draft does not promise deletion after a fixed number of days.",
+          "Tài khoản: lưu đến khi bạn yêu cầu xóa. Nếu tài khoản không đăng nhập trong 24 tháng, cửa hàng có thể xóa sau khi gửi email báo trước.",
+          "Accounts: kept until you ask us to delete them. If an account has not signed in for 24 months, the store may delete it after notifying you by email.",
+        ],
+        [
+          "Liên hệ và đề nghị hợp tác: lưu 12 tháng kể từ lần trao đổi cuối, sau đó xóa.",
+          "Contact and partnership enquiries: kept for 12 months after the last exchange, then deleted.",
+        ],
+        [
+          "Đơn hàng và chứng từ bán hàng: lưu theo thời hạn pháp luật về kế toán, thuế yêu cầu; hết thời hạn đó thì xóa thông tin người nhận.",
+          "Orders and sales records: kept for the period required by accounting and tax law; recipient details are deleted after that period.",
+        ],
+        [
+          "Nhật ký hệ thống: lưu tối đa 90 ngày để bảo mật và xử lý sự cố.",
+          "System logs: kept for up to 90 days for security and troubleshooting.",
+        ],
+        [
+          "Khi bạn yêu cầu xóa, cửa hàng xóa các dữ liệu không thuộc diện bắt buộc lưu và cho bạn biết phần nào phải giữ lại, kèm lý do.",
+          "When you request deletion, the store deletes data that is not legally required to be kept and tells you which parts must be retained and why.",
         ],
         [
           "Bạn có thể yêu cầu được biết, xem, sửa, xóa, hạn chế hoặc phản đối xử lý, rút đồng ý và khiếu nại qua đầu mối ở trên. Việc xử lý yêu cầu cần xác minh người yêu cầu và xét nghĩa vụ lưu trữ áp dụng; không gửi mật khẩu hay OTP để xác minh.",
@@ -132,20 +193,37 @@ export function policySections(key: PolicyKey, en: boolean): LegalSection[] {
         ],
       ),
       section(
-        "Thông tin cần phê duyệt",
-        "Details awaiting approval",
+        "Xác nhận đơn, giá và hủy đơn",
+        "Order confirmation, prices and cancellation",
         [
-          "Thời điểm chấp nhận đơn/hình thành hợp đồng, thời hạn xác nhận, giá đã bao gồm thuế hay chưa, chứng từ bán hàng và điều kiện hủy đơn: [CHỦ CỬA HÀNG CẦN XÁC NHẬN]. Đây là bản nháp phục vụ kiểm thử, chưa phải điều kiện bán hàng được phê duyệt.",
-          "Order acceptance/contract formation, confirmation times, whether prices include taxes, sales documents and cancellation rules: [SELLER CONFIRMATION REQUIRED]. This is a testing draft, not approved sale terms.",
+          "Đơn hàng được nhận khi cửa hàng xác nhận qua điện thoại, Zalo hoặc email, hoặc khi trạng thái đơn được chuyển sang đã xác nhận. Cửa hàng xác nhận trong 24 giờ làm việc sau khi bạn đặt.",
+          "An order is accepted when the store confirms it by phone, Zalo or email, or when the order status changes to confirmed. The store confirms within 24 business hours of your order.",
         ],
         [
-          "Không có điều khoản nào trong bản nháp nhằm loại trừ quyền khiếu nại hoặc quyền được bảo vệ theo pháp luật. Gợi ý từ AI không phải chứng nhận nguồn gốc, chất lượng hay công dụng y tế của sản phẩm.",
-          "This draft does not waive complaint or statutory consumer rights. AI suggestions are not certificates of origin, quality or medical effects.",
+          "Giá niêm yết đã gồm thuế. Phí vận chuyển (nếu có) hiển thị riêng ở bước thanh toán, trước khi bạn bấm đặt hàng.",
+          "Listed prices include tax. Any delivery fee is shown separately at checkout, before you place the order.",
+        ],
+        [
+          "Khi bạn yêu cầu, cửa hàng gửi kèm phiếu bán hàng hoặc biên nhận.",
+          "On request, the store provides a sales slip or receipt.",
+        ],
+        [
+          "Bạn được hủy đơn miễn phí khi hàng chưa giao cho đơn vị vận chuyển. Nếu đã chuyển khoản, cửa hàng hoàn tiền trong 5 ngày làm việc. Nếu cửa hàng không giao được, ví dụ hết hàng, cửa hàng báo cho bạn và hoàn toàn bộ số tiền đã trả.",
+          "You may cancel free of charge before the goods are handed to the carrier. If you have already paid by transfer, the store refunds you within 5 business days. If the store cannot deliver, for example because an item is out of stock, it will tell you and refund the full amount paid.",
+        ],
+        [
+          "Nếu cửa hàng cung cấp thông tin không chính xác hoặc không đầy đủ, bạn có quyền chấm dứt giao dịch và thông báo trong 30 ngày kể từ ngày giao kết, theo Điều 38 Luật Bảo vệ quyền lợi người tiêu dùng 2023.",
+          "If the store provides inaccurate or incomplete information, you may terminate the transaction by giving notice within 30 days of the order, under Article 38 of the 2023 Consumer Protection Law.",
+        ],
+        [
+          "Không có điều khoản nào nhằm loại trừ quyền khiếu nại hoặc quyền được bảo vệ theo pháp luật. Gợi ý từ AI không phải chứng nhận nguồn gốc, chất lượng hay công dụng y tế của sản phẩm.",
+          "These terms do not waive complaint or statutory consumer rights. AI suggestions are not certificates of origin, quality or medical effects.",
         ],
       ),
     ];
   if (key === "shipping")
     return [
+      contact,
       section(
         "Phí và phương thức",
         "Fees and methods",
@@ -158,27 +236,72 @@ export function policySections(key: PolicyKey, en: boolean): LegalSection[] {
           "Supported checkout flows offer COD, bank transfer through SePay and/or store collection. Use the payment details shown on your order; never share bank passwords or OTPs with the store or chatbot.",
         ],
       ),
-      section("Thông tin vận hành cần chốt", "Operational details to confirm", [
-        "Phạm vi giao hàng, thời gian xử lý/giao hàng, cách xử lý chậm giao, kiểm hàng, mức phí áp dụng chính thức và địa chỉ nhận tại cửa hàng: [CHỦ CỬA HÀNG CẦN XÁC NHẬN]. Không suy thời gian giao cam kết từ trạng thái thử nghiệm của GHN.",
-        "Service areas, processing/delivery estimates, delays, inspection rules, approved rates and collection address: [SELLER CONFIRMATION REQUIRED]. GHN test statuses do not establish delivery commitments.",
-      ]),
+      section(
+        "Phạm vi, thời gian và kiểm hàng",
+        "Coverage, timing and inspection",
+        [
+          "Phạm vi giao: toàn quốc qua GHN.",
+          "Coverage: nationwide via GHN.",
+        ],
+        [
+          "Cửa hàng chuẩn bị hàng trong 1–2 ngày làm việc. Thời gian giao dự kiến 2–5 ngày tùy khu vực, theo báo giá của GHN.",
+          "Orders are prepared within 1–2 business days. Estimated delivery is 2–5 days depending on the area, based on the GHN quote.",
+        ],
+        [
+          "Phí vận chuyển tính theo báo giá GHN tại bước thanh toán.",
+          "Delivery fees follow the GHN quote shown at checkout.",
+        ],
+        [
+          "Nếu đơn trễ quá 3 ngày so với dự kiến, cửa hàng chủ động liên hệ báo cho bạn. Bạn có thể hủy đơn và được hoàn tiền nếu chưa nhận hàng.",
+          "If an order is more than 3 days late, the store will contact you. You may cancel and receive a refund if you have not yet received the goods.",
+        ],
+        [
+          "Bạn được xem hàng khi nhận. Nếu hàng sai mẫu hoặc hư hỏng, bạn có thể từ chối nhận.",
+          "You may inspect the goods on delivery and refuse them if they are the wrong item or damaged.",
+        ],
+        [
+          `Nhận tại cửa hàng: ${SHOP_CONTACT.address}, mở cửa 08:00–21:00 mỗi ngày. Mang theo mã đơn khi đến lấy.`,
+          `Store collection: ${SHOP_CONTACT.address}, open 08:00–21:00 daily. Bring your order ID when collecting.`,
+        ],
+      ),
     ];
   if (key === "returns")
     return [
+      contact,
       section("Gửi yêu cầu đổi trả", "Request a return", [
         `Liên hệ ${SHOP_CONTACT.email} hoặc ${SHOP_CONTACT.phone} với mã đơn, vấn đề gặp phải và ảnh sản phẩm nếu cần. Không gửi số thẻ, mật khẩu hoặc OTP. Cửa hàng cần xem xét yêu cầu trước khi hướng dẫn gửi hàng.`,
         `Contact ${SHOP_CONTACT.email} or ${SHOP_CONTACT.phone} with your order ID, issue and relevant product photos. Do not send card numbers, passwords or OTPs. The store must review the request before providing return instructions.`,
       ]),
       section(
-        "Điều kiện cần chủ cửa hàng xác nhận",
-        "Conditions awaiting seller approval",
+        "Điều kiện đổi trả và hoàn tiền",
+        "Return and refund conditions",
         [
-          "Thời hạn yêu cầu, trường hợp được đổi/trả, tình trạng hàng/niêm phong, địa chỉ nhận hàng trả, người chịu phí vận chuyển, phương thức và thời gian hoàn tiền: [CHỦ CỬA HÀNG CẦN XÁC NHẬN]. Bản nháp không tự đặt thời hạn 7/14/30 ngày hoặc cam kết hoàn tiền chưa được phê duyệt.",
-          "Request windows, eligibility, product/seal condition, return address, shipping costs, refund methods and processing times: [SELLER CONFIRMATION REQUIRED]. This draft does not invent a 7/14/30-day window or an unapproved refund promise.",
+          "Thời hạn: gửi yêu cầu trong 7 ngày kể từ khi nhận hàng.",
+          "Window: send your request within 7 days of receiving the goods.",
         ],
         [
-          "Quy định chính thức cần được công bố trước khi nhận đơn thương mại. Các quyền áp dụng theo pháp luật của người tiêu dùng vẫn được bảo lưu.",
-          "Approved rules must be published before commercial orders are accepted. Applicable statutory consumer rights remain unaffected.",
+          "Được đổi hoặc trả khi hàng lỗi, hư hỏng do vận chuyển, giao sai mẫu hoặc sai số lượng, hoặc không đúng mô tả.",
+          "Returns or exchanges apply to faulty items, transit damage, wrong items or quantities, or goods not as described.",
+        ],
+        [
+          "Hàng chưa sử dụng, còn tem hoặc niêm phong. Nhang, trầm, nụ đã đốt không được đổi trả, trừ khi lỗi có từ trước.",
+          "Goods must be unused with labels or seals intact. Incense, agarwood or cones that have been burned cannot be returned unless the fault existed beforehand.",
+        ],
+        [
+          "Cửa hàng chịu phí gửi hàng trả nếu lỗi từ phía cửa hàng. Nếu bạn đổi ý và cửa hàng đồng ý nhận lại, bạn chịu phí này.",
+          "The store pays return shipping when the fault is the store's. If you change your mind and the store agrees to take the goods back, you pay return shipping.",
+        ],
+        [
+          `Địa chỉ nhận hàng trả: ${SHOP_CONTACT.address}.`,
+          `Return address: ${SHOP_CONTACT.address}.`,
+        ],
+        [
+          "Hoàn tiền bằng chuyển khoản trong 5 ngày làm việc kể từ khi cửa hàng nhận và kiểm tra hàng trả.",
+          "Refunds are made by bank transfer within 5 business days after the store receives and checks the returned goods.",
+        ],
+        [
+          "Cửa hàng xác nhận đã nhận yêu cầu, khiếu nại trong 03 ngày làm việc, theo Điều 31 Luật Bảo vệ quyền lợi người tiêu dùng 2023. Các quyền của người tiêu dùng theo pháp luật vẫn được bảo lưu.",
+          "The store acknowledges requests and complaints within 3 business days, under Article 31 of the 2023 Consumer Protection Law. Statutory consumer rights remain unaffected.",
         ],
       ),
     ];
@@ -196,8 +319,8 @@ export function policySections(key: PolicyKey, en: boolean): LegalSection[] {
         "Optional analytics can be disabled immediately using “Privacy settings”. For records needed for transactions or legal duties, the seller must assess and explain which parts of a request can be fulfilled.",
       ],
       [
-        "Quy trình xác minh, người phụ trách và thời hạn xử lý theo loại yêu cầu cần được hoàn thiện, đối chiếu quy định hiện hành trước khi công bố chính thức. Trang này không tự động xóa tài khoản, đơn hàng hoặc dữ liệu trên dịch vụ bên thứ ba.",
-        "Identity checks, responsible staff and processing times by request type must be finalized against applicable rules before publication. This page does not automatically delete accounts, orders or data held by third parties.",
+        `Cửa hàng phản hồi hoặc hướng dẫn yêu cầu về dữ liệu cá nhân trong 2 ngày làm việc, và xác nhận đã nhận phản ánh, khiếu nại về đơn hàng trong 03 ngày làm việc. Nếu cần thêm thời gian, cửa hàng báo lý do và thời hạn dự kiến. Người phụ trách: ${SHOP_CONTACT.owner}. Trang này không tự động xóa tài khoản, đơn hàng hoặc dữ liệu trên dịch vụ bên thứ ba.`,
+        `The store responds to or gives guidance on personal data requests within 2 business days, and acknowledges order complaints within 3 business days. If more time is needed, the store explains why and gives an expected date. Responsible person: ${SHOP_CONTACT.owner}. This page does not automatically delete accounts, orders or data held by third parties.`,
       ],
     ),
   ];

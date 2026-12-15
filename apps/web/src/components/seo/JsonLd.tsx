@@ -38,6 +38,8 @@ const JsonLd = () => {
                 },
                 'telephone': '+84' + SHOP_CONTACT.phone.slice(1), // Int'l format
                 'priceRange': '$$',
+                'foundingDate': '2026',
+                'founder': { '@type': 'Person', 'name': 'Đoàn Thị Trí Hải' },
                 'address': {
                     '@type': 'PostalAddress',
                     'streetAddress': SHOP_CONTACT.address,
