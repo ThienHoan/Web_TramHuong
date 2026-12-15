@@ -179,3 +179,8 @@
   .pd-buy { grid-template-columns:minmax(0,1fr); }
   .pd-quantity { width:132px; }
 }
+
+/* Zalo shortcut next to "Buy now" in the sticky buy bar. */
+.pd-buy-bar-zalo{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:48px;padding:0 12px;border:1px solid #bdb5a5;border-radius:var(--ui-radius-control);color:#34473b;font-size:14px;font-weight:600;background:transparent;transition:border-color .15s,color .15s}
+.pd-buy-bar-zalo:hover{border-color:#34473b}
+.pd-buy-bar-zalo:focus-visible{outline:2px solid #34473b;outline-offset:2px}

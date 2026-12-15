@@ -3,6 +3,7 @@
 import FreeShippingProgress from './FreeShippingProgress';
 import { Notice } from '@/components/ui/notice';
 import type { ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import {
   ArrowLeft,
@@ -136,6 +137,7 @@ export function CheckoutSummary({
   children,
   action,
   hint,
+  blocker,
 }: {
   items: CartItem[];
   subtotal: number;
@@ -148,10 +150,41 @@ export function CheckoutSummary({
   children?: ReactNode;
   action?: ReactNode;
   hint?: string;
+  /** Why the order button cannot be used yet; replaces the hint. */
+  blocker?: string;
 }) {
   const en = useLocale() === "en",
     { formatPrice } = useCurrency();
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
+  // Mobile: a fixed bar with the total and the same action, shown only while the
+  // real action button is still further down the page.
+  const actionRef = useRef<HTMLDivElement>(null);
+  const [barVisible, setBarVisible] = useState(false);
+  const hasAction = Boolean(action);
+  useEffect(() => {
+    const el = actionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setBarVisible(!entry.isIntersecting && entry.boundingClientRect.top > 0);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasAction]);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (barVisible) root.dataset.checkoutBar = "visible";
+    else delete root.dataset.checkoutBar;
+    return () => {
+      delete root.dataset.checkoutBar;
+    };
+  }, [barVisible]);
+  const totalLabel = estimated
+    ? en
+      ? "Estimated total"
+      : "Tạm tính"
+    : en
+      ? "Total"
+      : "Tổng thanh toán";
   return (
     <section className="checkout-card checkout-summary">
       <header className="checkout-card-heading">
@@ -275,9 +308,33 @@ export function CheckoutSummary({
           </span>
           <strong>{formatPrice(total)}</strong>
         </div>
-        {hint && <p className="checkout-summary-hint">{hint}</p>}
-        {action && <div className="checkout-order-action">{action}</div>}
+        {blocker ? (
+          <p className="checkout-blocker" role="status" aria-live="polite">
+            <span aria-hidden="true" />
+            {blocker}
+          </p>
+        ) : (
+          hint && <p className="checkout-summary-hint">{hint}</p>
+        )}
+        {action && (
+          <div ref={actionRef} className="checkout-order-action">
+            {action}
+          </div>
+        )}
       </div>
+      {action && (
+        <div
+          className="checkout-mobile-bar"
+          data-hidden={!barVisible}
+          aria-hidden={!barVisible || undefined}
+        >
+          <div className="checkout-mobile-bar-total">
+            <span>{totalLabel}</span>
+            <strong>{formatPrice(total)}</strong>
+          </div>
+          <div className="checkout-mobile-bar-action">{action}</div>
+        </div>
+      )}
     </section>
   );
 }
@@ -424,12 +481,33 @@ export function PaymentOptions({
   );
 }
 
+// Scrolls to a missing checkout step, focuses it and briefly highlights it.
+export function revealCheckoutField(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.querySelector<HTMLElement>("input, select, textarea, button")?.focus({ preventScroll: true });
+  el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  el.dataset.attention = "true";
+  window.setTimeout(() => {
+    delete el.dataset.attention;
+  }, 1600);
+}
+
+// `blocked`: looks disabled but stays clickable, so a tap can point the shopper
+// to what is missing instead of doing nothing.
 export function CheckoutPrimaryButton({
   children,
+  blocked = false,
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: React.ComponentProps<typeof Button> & { blocked?: boolean }) {
   return (
-    <Button {...props} className={`checkout-primary ${props.className || ""}`}>
+    <Button
+      {...props}
+      aria-disabled={blocked || undefined}
+      data-blocked={blocked || undefined}
+      className={`checkout-primary ${props.className || ""}`}
+    >
       {children}
       <ArrowRight size={17} />
     </Button>

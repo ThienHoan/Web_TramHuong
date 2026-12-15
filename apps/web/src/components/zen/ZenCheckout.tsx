@@ -1,6 +1,7 @@
 "use client";
 import { useShippingPolicy, flatRateFee } from "@/hooks/useShippingAvailability";
 import { LegalConsent } from '@/components/legal/LegalConsent';
+import { friendlyOrderError } from '@/lib/order-errors';
 import { legalAcceptance } from '@/lib/legal';
 import { beginCheckoutAttempt } from '@/lib/checkout-attempt';
 import { useAnalyticsView, useAnalyticsTracker } from '@/components/analytics/AnalyticsProvider';
@@ -23,6 +24,7 @@ import {
   CheckoutPrimaryButton,
   CheckoutSummary,
   PaymentOptions,
+  revealCheckoutField,
 } from "@/components/checkout/CheckoutUI";
 
 // Local state for shipping info
@@ -185,10 +187,7 @@ export default function ZenCheckout() {
       }
     } catch (error: unknown) {
       console.error("Order creation failed:", error);
-      const err = error as Error;
-      setCheckoutError(
-        err.message || "Failed to place order. Please try again.",
-      );
+      setCheckoutError(friendlyOrderError(error, "en"));
       protection.resetToken();
     } finally {
       setIsSubmitting(false);
@@ -200,6 +199,21 @@ export default function ZenCheckout() {
       ? ghnCheckout !== false
       : !shippingPolicy || !shippingSelection.ready ||
         (shippingSelection.enabled && !shippingSelection.quote);
+  // First thing still missing before the order can be placed (payment step only).
+  const blocker: { message: string; target?: string } | null =
+    step !== "payment"
+      ? null
+      : quotePending
+        ? { message: "Please finish the delivery fee step before placing your order." }
+        : !termsAccepted
+          ? { message: "Please tick the box to accept the sale terms.", target: "legal-order-box" }
+          : !protection.canSubmit
+            ? { message: "Verifying security, please wait a few seconds." }
+            : null;
+  const onOrderClick = () => {
+    if (!blocker) return void handleCompleteOrder();
+    if (blocker.target) revealCheckoutField(blocker.target);
+  };
   const editDetails = () => {
     setStep("shipping");
     setShippingSelection({ enabled: ghnCheckout === true, ready: false, quote: null });
@@ -216,6 +230,7 @@ export default function ZenCheckout() {
             shipping={quotePending || (!shippingSelection.quote && fallbackFee === null) ? null : shippingFee}
             total={quotePending ? total : finalTotal}
             estimated={quotePending}
+            blocker={isSubmitting ? undefined : blocker?.message}
             onQuantityChange={step === "shipping" ? updateQuantity : undefined}
             onRemove={step === "shipping" ? removeItem : undefined}
             hint={
@@ -229,8 +244,9 @@ export default function ZenCheckout() {
               step === "payment" ? (
                 <CheckoutPrimaryButton
                   type="button"
-                  onClick={handleCompleteOrder}
-                  disabled={isSubmitting || quotePending || !items.length || !termsAccepted || !protection.canSubmit}
+                  onClick={onOrderClick}
+                  disabled={isSubmitting || !items.length}
+                  blocked={!!blocker}
                 >
                   {isSubmitting
                     ? "Placing your order…"

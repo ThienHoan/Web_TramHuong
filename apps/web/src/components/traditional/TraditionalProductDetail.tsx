@@ -23,6 +23,9 @@ import ShopProductCard from '@/components/shop/ShopProductCard';
 import { getReviews } from '@/lib/api-client';
 import { firstAvailableVariant, formatVnd, productStock, specifications, variantKey } from '@/lib/commerce';
 import { SHOP_CONTACT } from '@/lib/legal';
+import { CONTACT_CHANNELS } from '@/lib/contact-channels';
+
+const ZALO_URL = CONTACT_CHANNELS.find(channel => channel.label === 'Zalo')?.href;
 import { takeSentence, USAGE_GUIDES } from '@/lib/product-story';
 import type { Product } from '@/types/product';
 import type { ReviewResponse } from '@/types/review';
@@ -130,7 +133,7 @@ export default function TraditionalProductDetail({product,relatedProducts=[],ini
             <ul className="pd-assurance">
               <li><Truck size={18} aria-hidden="true"/><span>{t('Biết rõ phí giao và tổng tiền trước khi đặt','See delivery costs and the total before ordering')}</span></li>
               <li><UserRound size={18} aria-hidden="true"/><span>{t('Đặt hàng không cần tạo tài khoản','Check out without creating an account')}</span></li>
-              <li><Phone size={18} aria-hidden="true"/><span>{t('Cần tư vấn? Gọi ','Need advice? Call ')}<a href={`tel:${SHOP_CONTACT.phone}`}>{SHOP_CONTACT.phone}</a></span></li>
+              <li><Phone size={18} aria-hidden="true"/><span>{t('Cần tư vấn? Gọi ','Need advice? Call ')}<a href={`tel:${SHOP_CONTACT.phone}`}>{SHOP_CONTACT.phone}</a>{ZALO_URL && <>{t(' hoặc ',' or ')}<a href={ZALO_URL} target="_blank" rel="noopener noreferrer">{t('nhắn Zalo','message on Zalo')}</a></>}</span></li>
             </ul>
             <FreeShippingProgress compact />
             <p className="pd-policy-links"><Link href="/policies/shipping">{t('Giao hàng & thanh toán','Delivery & payment')}</Link><Link href="/policies/returns">{t('Đổi trả & hỗ trợ','Returns & support')}</Link></p>
@@ -147,7 +150,7 @@ export default function TraditionalProductDetail({product,relatedProducts=[],ini
         {relatedProducts.length>0 && <section className="pd-related"><div className="pd-related-heading"><div><p className="pd-eyebrow">{t('Tiếp tục lựa chọn','Keep exploring')}</p><h2>{t('Sản phẩm liên quan','You may also like')}</h2></div><Link href="/products">{t('Xem tất cả','View all')}<ArrowUpRight size={17}/></Link></div><div className="shop-product-grid">{relatedProducts.map(item=><ShopProductCard key={item.id} product={item}/>)}</div></section>}
       </div>
     </main>
-    {showBuyBar && <div className="pd-buy-bar"><div className="pd-buy-bar-inner"><span className="pd-buy-bar-thumb"><Image src={images[0]} alt="" fill sizes="72px" className="object-cover"/></span><div className="pd-buy-bar-text"><span>{variant?.name || title}</span><strong>{formatVnd(finalPrice,locale)}</strong></div><button className="shop-btn" type="button" disabled={!available||!!pending} onClick={()=>add('buy')}>{buyLabel}</button></div></div>}
+    {showBuyBar && <div className="pd-buy-bar"><div className="pd-buy-bar-inner"><span className="pd-buy-bar-thumb"><Image src={images[0]} alt="" fill sizes="72px" className="object-cover"/></span><div className="pd-buy-bar-text"><span>{variant?.name || title}</span><strong>{formatVnd(finalPrice,locale)}</strong></div>{ZALO_URL && <a className="pd-buy-bar-zalo" href={ZALO_URL} target="_blank" rel="noopener noreferrer" aria-label={t('Hỏi tư vấn qua Zalo','Ask on Zalo')}>Zalo</a>}<button className="shop-btn" type="button" disabled={!available||!!pending} onClick={()=>add('buy')}>{buyLabel}</button></div></div>}
     {en?<ZenFooter/>:<TraditionalFooter/>}
   </div>;
 }

@@ -21,7 +21,9 @@ import {
   CheckoutPrimaryButton,
   CheckoutSummary,
   PaymentOptions,
+  revealCheckoutField,
 } from "@/components/checkout/CheckoutUI";
+import { friendlyOrderError } from "@/lib/order-errors";
 
 import ShippingQuotePanel, {
   type ShippingSelection,
@@ -224,8 +226,7 @@ export default function PaymentSelectPage() {
       }
     } catch (e: unknown) {
       console.error(e);
-      const errorMessage =
-        e instanceof Error ? e.message : "Đặt hàng thất bại. Vui lòng thử lại.";
+      const errorMessage = friendlyOrderError(e, "vi");
       setError(errorMessage);
       protection.resetToken();
       setLoading(false); // Only stop loading on error
@@ -239,6 +240,18 @@ export default function PaymentSelectPage() {
     !shippingSelection.quote;
   const quotePending =
     !shippingPolicy || (paymentMethod !== "showroom" && (!shippingSelection.ready || needsQuote));
+  // First thing still missing before the order can be placed.
+  const blocker: { message: string; target?: string } | null = quotePending
+    ? { message: shippingPolicy ? "Vui lòng hoàn tất phần phí giao hàng trước khi đặt hàng." : "Đang tải phí giao hàng…" }
+    : !termsAccepted
+      ? { message: "Vui lòng tích ô đồng ý điều kiện giao dịch để đặt hàng.", target: "legal-order-box" }
+      : !protection.canSubmit
+        ? { message: "Đang xác minh bảo mật, vui lòng đợi vài giây." }
+        : null;
+  const onOrderClick = () => {
+    if (!blocker) return void handlePlaceOrder();
+    if (blocker.target) revealCheckoutField(blocker.target);
+  };
   return (
     <div className="atelier-page">
       <ProcessingOrderOverlay isVisible={loading} />
@@ -257,6 +270,7 @@ export default function PaymentSelectPage() {
               quotePending ? Math.max(0, total - voucherDiscount) : finalTotal
             }
             estimated={quotePending}
+            blocker={loading ? undefined : blocker?.message}
             hint={
               quotePending
                 ? "Phí giao hàng cần được tính xong trước khi đặt hàng."
@@ -267,10 +281,9 @@ export default function PaymentSelectPage() {
             action={
               <CheckoutPrimaryButton
                 type="button"
-                onClick={handlePlaceOrder}
-                disabled={
-                  loading || !items.length || !shippingInfo || quotePending || !termsAccepted || !protection.canSubmit
-                }
+                onClick={onOrderClick}
+                disabled={loading || !items.length || !shippingInfo}
+                blocked={!!blocker}
               >
                 {loading
                   ? "Đang đặt hàng…"

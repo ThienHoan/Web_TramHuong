@@ -695,3 +695,89 @@
   .checkout-grand-total { font-size:15px; }
   .checkout-grand-total strong { font-size:26px; }
 }
+
+/* Why the order button is not ready yet (shown instead of the hint). */
+.checkout-blocker {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+.checkout-blocker > span {
+  width: 6px;
+  height: 6px;
+  margin-top: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--brand-brass, #b08a4f);
+}
+.checkout-primary[data-blocked] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.checkout-primary[data-blocked]:hover {
+  filter: none;
+}
+@media (max-width: 767px) {
+  .checkout-blocker { font-size: 14px; }
+}
+
+/* Mobile sticky order bar (total + order button). Hidden on larger screens. */
+.checkout-mobile-bar {
+  display: none;
+}
+@media (max-width: 760px) {
+  .checkout-mobile-bar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--checkout-paper);
+    border-top: 1px solid var(--checkout-line);
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08);
+    transform: translateY(0);
+    transition: transform 0.2s ease, visibility 0.2s;
+  }
+  .checkout-mobile-bar[data-hidden="true"] {
+    transform: translateY(110%);
+    visibility: hidden;
+  }
+  .checkout-mobile-bar-total {
+    display: grid;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  .checkout-mobile-bar-total span {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--checkout-muted);
+  }
+  .checkout-mobile-bar-total strong {
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .checkout-mobile-bar-action {
+    flex: 1;
+    min-width: 0;
+  }
+  .checkout-mobile-bar .checkout-primary {
+    min-height: 48px;
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+  /* Keep the AI chat button above the bar. */
+  html[data-checkout-bar="visible"] [data-chat-widget] {
+    bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+  }
+}

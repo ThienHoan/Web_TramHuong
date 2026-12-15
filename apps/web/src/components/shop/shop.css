@@ -245,3 +245,9 @@
   .shop-shopping-help .tp-container { gap:18px; }
   .shop-shopping-help-copy p { font-size:15px; line-height:1.75; }
 }
+
+/* Order success: numbered next steps. */
+.order-next-steps{display:grid;gap:16px;margin:0;padding:0;list-style:none}
+.order-next-steps li{display:flex;gap:14px;align-items:flex-start}
+.order-next-steps li>span{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1px solid #bdb5a5;font-size:13px;font-variant-numeric:tabular-nums;color:#34473b}
+.order-next-steps li p{margin:0}

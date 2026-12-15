@@ -11,6 +11,10 @@ import ProductImage from '@/components/ui/ProductImage';
 import { PurchaseCapture } from '@/components/analytics/PurchaseCapture';
 import { ShopFooter, ShopHeader } from '@/components/layout/ShopChrome';
 import { SHOP_CONTACT } from '@/lib/legal';
+import { CONTACT_CHANNELS } from '@/lib/contact-channels';
+import '@/components/shop/shop.css';
+
+const ZALO_URL = CONTACT_CHANNELS.find((channel) => channel.label === 'Zalo')?.href;
 import { useBilingual } from '@/hooks/useBilingual';
 import { useCurrency } from '@/hooks/useCurrency';
 
@@ -83,6 +87,32 @@ export default function CheckoutSuccessPage() {
                         {!session && <p className="shop-hint mt-3">{t('Bạn đặt hàng không cần tài khoản, hãy lưu mã này để tra cứu đơn sau.', 'You checked out without an account, so please keep this code to track your order.')}</p>}
                     </section>
 
+                    <section className="shop-card" aria-labelledby="next-steps-heading">
+                        <h2 id="next-steps-heading" className="type-h4 mb-4">{t('Tiếp theo sẽ thế nào', 'What happens next')}</h2>
+                        <ol className="order-next-steps">
+                            {(pickup
+                                ? [
+                                    [t('Cửa hàng xác nhận đơn', 'We confirm your order'), t('Trong 24 giờ làm việc, qua điện thoại, Zalo hoặc email.', 'Within 24 business hours, by phone, Zalo or email.')],
+                                    [t('Chuẩn bị hàng', 'We prepare your items'), t('Cửa hàng báo khi hàng sẵn sàng để bạn đến lấy.', 'We let you know when your order is ready to collect.')],
+                                    [t('Nhận tại cửa hàng', 'Collect in store'), t(`${SHOP_CONTACT.address}, 08:00–21:00 mỗi ngày. Mang theo mã đơn.`, `${SHOP_CONTACT.address}, 08:00–21:00 daily. Bring your order code.`)],
+                                ]
+                                : [
+                                    [t('Cửa hàng xác nhận đơn', 'We confirm your order'), t('Trong 24 giờ làm việc, qua điện thoại, Zalo hoặc email.', 'Within 24 business hours, by phone, Zalo or email.')],
+                                    [t('Đóng gói và gửi hàng', 'We pack and ship'), t('Chuẩn bị trong 1–2 ngày làm việc, gửi qua GHN.', 'Prepared within 1–2 business days and shipped via GHN.')],
+                                    [t('Nhận hàng', 'Delivery'), t('Dự kiến 2–5 ngày tùy khu vực. Bạn được xem hàng khi nhận.', 'Usually 2–5 days depending on the area. You may inspect the goods on delivery.')],
+                                ]
+                            ).map(([title, body], index) => (
+                                <li key={title}>
+                                    <span aria-hidden="true">{index + 1}</span>
+                                    <div>
+                                        <p className="font-medium">{title}</p>
+                                        <p className="shop-hint">{body}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+
                     {order?.items && order.items.length > 0 && (
                         <section className="shop-card flex flex-col gap-4">
                             <h2 className="type-h4">{t('Sản phẩm đã đặt', 'Your items')}</h2>
@@ -124,6 +154,7 @@ export default function CheckoutSuccessPage() {
                     <p className="shop-hint text-center">
                         {t('Cần hỗ trợ?', 'Need help?')}{' '}
                         <a href={`tel:${SHOP_CONTACT.phone}`} className="shop-link">{SHOP_CONTACT.phone}</a>
+                        {ZALO_URL && <>{t(' hoặc ', ' or ')}<a href={ZALO_URL} target="_blank" rel="noopener noreferrer" className="shop-link">{t('nhắn Zalo', 'message on Zalo')}</a></>}
                     </p>
                 </div>
             </main>

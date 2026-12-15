@@ -3,6 +3,7 @@
 import { Check, ArrowUpRight } from "lucide-react";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
+import { LEGAL_POLICY_IS_DRAFT } from "@/lib/legal";
 
 export function LegalConsent({
   purpose,
@@ -34,6 +35,7 @@ export function LegalConsent({
             : "Tôi đã kiểm tra đơn, đồng ý điều kiện giao dịch và xử lý thông tin người nhận để thực hiện đơn hàng.";
   return (
     <div
+      id={`legal-${purpose}-box`}
       className="legal-consent"
       data-checked={checked}
       data-disabled={disabled}
@@ -90,12 +92,14 @@ export function LegalConsent({
             ? "This does not subscribe you to marketing or optional analytics."
             : "Không bao gồm nhận quảng cáo hoặc phân tích tùy chọn."}
         </p>
-        <p className="legal-consent-draft">
-          <span aria-hidden="true" />
-          {en
-            ? "Policy drafts are awaiting seller approval."
-            : "Bản nháp chính sách đang chờ cửa hàng phê duyệt."}
-        </p>
+        {LEGAL_POLICY_IS_DRAFT && (
+          <p className="legal-consent-draft">
+            <span aria-hidden="true" />
+            {en
+              ? "Policy drafts are awaiting seller approval."
+              : "Bản nháp chính sách đang chờ cửa hàng phê duyệt."}
+          </p>
+        )}
       </div>
     </div>
   );

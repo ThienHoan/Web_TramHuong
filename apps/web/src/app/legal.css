@@ -1046,3 +1046,39 @@ html:not([data-privacy-settings="available"]) .privacy-settings-item {
 @media (prefers-reduced-motion: reduce) {
   .legal-privacy-settings button { transition: none; }
 }
+
+/* Consent checkbox: keep the box centred on the FIRST line of the label,
+   whatever font-size/line-height typography.css applies. */
+.legal-consent .legal-consent-choice {
+  align-items: flex-start;
+}
+.legal-consent .legal-consent-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0;
+  height: 1.55em;
+  height: max(20px, 1lh);
+}
+.legal-consent .legal-consent-control > .legal-consent-input {
+  flex-shrink: 0;
+}
+.legal-consent .legal-consent-control > svg {
+  inset: 0;
+  margin: auto;
+}
+
+/* Pointed to from a blocked order/submit button. */
+.legal-consent[data-attention="true"] {
+  border-color: var(--brand-brass, #b08a4f);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-brass, #b08a4f) 28%, transparent);
+  animation: legal-consent-nudge 0.4s ease 2;
+}
+@keyframes legal-consent-nudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .legal-consent[data-attention="true"] { animation: none; }
+}
