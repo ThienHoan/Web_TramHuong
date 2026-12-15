@@ -98,6 +98,10 @@ export function policySections(key: PolicyKey, en: boolean): LegalSection[] {
           "Phân tích tùy chọn chỉ hoạt động sau lựa chọn đồng ý, theo chế độ được bật. Bạn có thể từ chối hoặc thay đổi lựa chọn ở “Quyền riêng tư phân tích”; việc từ chối không ngăn mua hàng. Khi đang tắt, website không hiển thị banner xin đồng ý cho chức năng phân tích đó.",
           "Optional analytics requires consent and an enabled collection mode. Decline or change your choice using “Analytics privacy preferences”; declining does not prevent shopping. When analytics is disabled, its consent banner is not shown.",
         ],
+        [
+          "Khi bật, phân tích dùng Google Analytics 4 (Google) và đặt cookie _ga sau khi bạn đồng ý. Chỉ gửi đường dẫn trang đã ẩn mã đơn/tham số, mã sản phẩm, giá, số lượng và nhóm lựa chọn giao hàng/thanh toán. Không gửi họ tên, điện thoại, email, địa chỉ, mã đơn hay dữ liệu thanh toán; tắt tín hiệu quảng cáo và Google Signals. Từ chối hoặc thu hồi đồng ý sẽ dừng gửi và xóa cookie _ga trên trang này.",
+          "When enabled, analytics uses Google Analytics 4 (Google) and sets _ga cookies after you consent. Only page paths with order IDs and query parameters removed, product IDs, prices, quantities and delivery/payment categories are sent. No names, phone numbers, emails, addresses, order IDs or payment data are sent; advertising signals and Google Signals are off. Declining or withdrawing consent stops sending and removes _ga cookies for this site.",
+        ],
       ),
       section(
         "Lưu trữ và quyền của bạn",

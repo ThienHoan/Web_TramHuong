@@ -8,7 +8,13 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { AnalyticsTracker, CONSENT_KEY } from "@/lib/ga4/tracker";
+import {
+  AnalyticsTracker,
+  CONSENT_KEY,
+  type CollectionMode,
+} from "@/lib/ga4/tracker";
+import { isLiveMeasurementId } from "@/lib/ga4/live";
+import { Ga4Live } from "./Ga4Live";
 import { LocalFunnelSession } from "@/lib/ga4/local-funnel";
 import type { FunnelEvent } from "@/lib/ga4/contract";
 
@@ -35,6 +41,7 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
     () => new AnalyticsTracker(() => window.localStorage),
   );
   const [funnel] = useState(() => new LocalFunnelSession(tracker));
+  const [liveId, setLiveId] = useState<string | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
@@ -50,7 +57,9 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
           !value ||
           typeof value !== "object" ||
           !("mode" in value) ||
-          !["disabled", "mock", "unavailable"].includes(String(value.mode))
+          !["disabled", "mock", "live", "unavailable"].includes(
+            String(value.mode),
+          )
         )
           throw new Error();
         if (active) {
@@ -86,8 +95,17 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
             navigator.doNotTrack === "1" ||
             (navigator as Navigator & { globalPrivacyControl?: boolean })
               .globalPrivacyControl === true;
+          const nextLiveId =
+            value.mode === "live" &&
+            "measurementId" in value &&
+            isLiveMeasurementId(value.measurementId)
+              ? value.measurementId
+              : null;
+          setLiveId(nextLiveId);
           tracker.configure(
-            value.mode as "disabled" | "mock" | "unavailable",
+            value.mode === "live" && !nextLiveId
+              ? "unavailable"
+              : (value.mode as CollectionMode),
             privacySignal,
             "purchaseEnabled" in value && value.purchaseEnabled === true,
           );
@@ -96,6 +114,7 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
       .catch(() => {
         if (active) {
           tracker.configure("unavailable");
+          setLiveId(null);
           setLocalDebug(null);
           funnel.setEnabled(false);
         }
@@ -120,6 +139,7 @@ export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
     <AnalyticsContext.Provider value={tracker}>
       <LocalDebugContext.Provider value={localDebug}>
         <LocalFunnelContext.Provider value={funnel}>
+          <Ga4Live tracker={tracker} measurementId={liveId} />
           {children}
         </LocalFunnelContext.Provider>
       </LocalDebugContext.Provider>

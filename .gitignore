@@ -56,3 +56,9 @@ mcp.json
 # Local AI agent files
 .agent/
 apps/web/AGENTS.md
+
+# Backups/variants of env files (never commit)
+.env.*
+!.env.example
+env.production.*
+!env.production.example

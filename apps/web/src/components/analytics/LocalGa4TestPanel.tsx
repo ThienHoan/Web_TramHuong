@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { useLocale } from "next-intl";
+import { Link } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
 import {
   useAnalyticsSnapshot,
@@ -221,6 +222,16 @@ function LocalFunnelControls({
             ? "Bật phiên thử funnel"
             : "Start funnel test session"}
       </Button>
+      {state.active && (
+        <Link
+          href="/"
+          className="inline-block text-sm font-medium underline underline-offset-4"
+        >
+          {vi
+            ? "Mở cửa hàng ngay trong tab này →"
+            : "Open the storefront in this tab →"}
+        </Link>
+      )}
       <p role="status">
         {vi ? "Phiên: " : "Session: "}
         {state.active

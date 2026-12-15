@@ -4,7 +4,9 @@ import {
   type FunnelEvent,
 } from "./contract";
 
-export type CollectionMode = "disabled" | "mock" | "unavailable";
+export type CollectionMode = "disabled" | "mock" | "live" | "unavailable";
+const isCollectable = (mode: CollectionMode) =>
+  mode === "mock" || mode === "live";
 export type AnalyticsConsent = "unknown" | "granted" | "denied";
 export interface MockAnalyticsEvent {
   readonly source: "mock";
@@ -30,8 +32,8 @@ const INITIAL: TrackerSnapshot = Object.freeze({
   events: Object.freeze([]),
 });
 
-// Mock diagnostics are local. Optional subscribers can handle new events only;
-// no transport, script or cookies are added here. Buffered events stay mock.
+// The tracker itself is local. Optional subscribers (live GA4 forwarding) handle
+// new events only; no transport, script or cookies are added here.
 export class AnalyticsTracker {
   private snapshot = INITIAL;
   private listeners = new Set<() => void>();
@@ -68,10 +70,10 @@ export class AnalyticsTracker {
     privacySignal = false,
     purchaseEnabled = false,
   ) {
-    if (!["disabled", "mock", "unavailable"].includes(mode))
+    if (!["disabled", "mock", "live", "unavailable"].includes(mode))
       mode = "unavailable";
     const consent =
-      mode !== "mock"
+      !isCollectable(mode)
         ? "unknown"
         : privacySignal
           ? "denied"
@@ -86,7 +88,7 @@ export class AnalyticsTracker {
     });
   }
   syncConsent() {
-    if (this.snapshot.mode !== "mock") return;
+    if (!isCollectable(this.snapshot.mode)) return;
     const consent = this.snapshot.privacySignal ? "denied" : this.readConsent();
     if (consent !== this.snapshot.consent) {
       this.seen.clear();
@@ -95,7 +97,7 @@ export class AnalyticsTracker {
   }
   setConsent(choice: "granted" | "denied"): boolean {
     if (
-      this.snapshot.mode !== "mock" ||
+      !isCollectable(this.snapshot.mode) ||
       !["granted", "denied"].includes(choice)
     )
       return false;
@@ -132,7 +134,7 @@ export class AnalyticsTracker {
     )
       this.syncConsent();
     if (
-      this.snapshot.mode !== "mock" ||
+      !isCollectable(this.snapshot.mode) ||
       this.snapshot.consent !== "granted" ||
       this.snapshot.privacySignal
     )

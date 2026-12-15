@@ -18,7 +18,7 @@ export function AnalyticsConsent() {
   const vi = useLocale() === "vi";
   const [editing, setEditing] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
-  if (snapshot.mode !== "mock") return null;
+  if (snapshot.mode !== "mock" && snapshot.mode !== "live") return null;
   const color = vi
     ? "border-trad-border-warm bg-trad-bg-light text-trad-text-main"
     : "border-zen-green-200 bg-zen-green-50 text-zen-green-text";
@@ -51,7 +51,11 @@ export function AnalyticsConsent() {
             {vi ? "Bạn chọn cách chia sẻ" : "You choose what to share"}
           </h2>
           <p className="text-sm leading-relaxed">
-            {localDebug?.funnelEnabled
+            {snapshot.mode === "live"
+              ? vi
+                ? "Khi đồng ý, lượt xem trang, sản phẩm, thao tác giỏ hàng và các bước checkout được gửi tới Google Analytics để cải thiện cửa hàng. Không gửi thông tin liên hệ, mã đơn hàng hay dữ liệu thanh toán. Từ chối không ảnh hưởng việc mua hàng."
+                : "With consent, page views, product views, cart actions and checkout steps are sent to Google Analytics to improve the shop. No contact details, order numbers or payment data are sent. You can shop without accepting."
+              : localDebug?.funnelEnabled
               ? vi
                 ? "Khi đồng ý và ADMIN chủ động bật phiên thử, lượt xem sản phẩm, thao tác giỏ hàng và các bước checkout mới sẽ gửi tới Google Analytics thử nghiệm. Chỉ gửi mã sản phẩm, giá, số lượng và lựa chọn giao hàng/thanh toán theo nhóm; không gửi thông tin liên hệ, đơn hàng hoặc purchase. Thu hồi đồng ý sẽ dừng phiên. Từ chối không ảnh hưởng việc mua hàng."
                 : "With consent and an explicitly started ADMIN test session, new product views, cart actions and checkout steps are sent to test Google Analytics. Only product IDs, prices, quantities and delivery/payment categories are sent; no contact details, orders or purchases. Withdrawing consent stops the session. You can shop without accepting."
