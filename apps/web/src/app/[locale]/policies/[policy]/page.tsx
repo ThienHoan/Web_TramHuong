@@ -11,6 +11,7 @@ import {
 import { Link } from "@/i18n/routing";
 import { BrandLockup } from "@/components/brand/BrandIdentity";
 import { LegalLinks } from "@/components/legal/LegalLinks";
+import { PrivacySettingsButton } from "@/components/legal/PrivacySettingsButton";
 import {
   POLICY_KEYS,
   POLICY_TITLES,
@@ -117,6 +118,7 @@ export default async function PolicyPage({
             <ChevronDown size={18} aria-hidden="true" />
           </summary>
           <LegalLinks variant="sidebar" currentPolicy={key} />
+          <PrivacySettingsButton />
         </details>
         <div className="legal-policy-layout">
           <aside
@@ -128,6 +130,7 @@ export default async function PolicyPage({
                 {en ? "Customer information" : "Thông tin khách hàng"}
               </p>
               <LegalLinks variant="sidebar" currentPolicy={key} />
+              <PrivacySettingsButton />
               <div className="legal-policy-help">
                 <Mail size={20} strokeWidth={1.5} aria-hidden="true" />
                 <h2>{en ? "Need a little help?" : "Bạn cần trao đổi thêm?"}</h2>

@@ -1,9 +1,14 @@
 "use client";
 
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronRight, SlidersHorizontal } from "lucide-react";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/routing";
-import { POLICY_KEYS, POLICY_TITLES, type PolicyKey } from "@/lib/legal";
+import {
+  POLICY_KEYS,
+  POLICY_TITLES,
+  PRIVACY_SETTINGS_EVENT,
+  type PolicyKey,
+} from "@/lib/legal";
 
 export function LegalLinks({
   variant = "footer",
@@ -47,6 +52,19 @@ export function LegalLinks({
             </Link>
           </li>
         ))}
+        {!sidebar && (
+          <li className="privacy-settings-item">
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(new Event(PRIVACY_SETTINGS_EVENT))
+              }
+            >
+              <span>{en ? "Privacy settings" : "Cài đặt quyền riêng tư"}</span>
+              <SlidersHorizontal size={13} aria-hidden="true" />
+            </button>
+          </li>
+        )}
       </ul>
     </nav>
   );

@@ -30,6 +30,8 @@ export const legalAcceptance = () => ({
   accepted: true as const,
   version: LEGAL_POLICY_VERSION,
 });
+// Footer "Privacy settings" link dispatches this to reopen the analytics consent banner.
+export const PRIVACY_SETTINGS_EVENT = "thienphuc:open-privacy-settings";
 export const POLICY_KEYS = [
   "privacy",
   "terms",

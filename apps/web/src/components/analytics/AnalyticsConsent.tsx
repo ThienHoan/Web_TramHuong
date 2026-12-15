@@ -2,7 +2,8 @@
 
 import { Notice } from '@/components/ui/notice';
 import { useLocale } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { PRIVACY_SETTINGS_EVENT } from "@/lib/legal";
 import { Link } from "@/i18n/routing";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,7 +26,24 @@ export function AnalyticsConsent() {
   // Closing without choosing hides the banner for this visit only.
   // Nothing is tracked while consent is still unknown.
   const [dismissed, setDismissed] = useState(false);
-  if (snapshot.mode !== "mock" && snapshot.mode !== "live") return null;
+  const available = snapshot.mode === "mock" || snapshot.mode === "live";
+  // The footer link (LegalLinks) reopens this banner; it is only shown while
+  // <html data-privacy-settings="available"> is set, i.e. when analytics can run.
+  useEffect(() => {
+    if (!available) return;
+    const root = document.documentElement;
+    root.dataset.privacySettings = "available";
+    const open = () => {
+      setSaveFailed(false);
+      setEditing(true);
+    };
+    window.addEventListener(PRIVACY_SETTINGS_EVENT, open);
+    return () => {
+      delete root.dataset.privacySettings;
+      window.removeEventListener(PRIVACY_SETTINGS_EVENT, open);
+    };
+  }, [available]);
+  if (!available) return null;
   const color = vi
     ? "border-trad-border-warm bg-trad-bg-light text-trad-text-main"
     : "border-stone-200 bg-white text-stone-800";
@@ -45,20 +63,10 @@ export function AnalyticsConsent() {
     setShowDetails(false);
   };
 
-  // After a choice (or after closing): only a small link at the bottom of the page.
+  // After a choice (or after closing): render nothing. Customers reopen the
+  // banner from "Privacy settings" in the footer policy links.
   if (!editing && !saveFailed && (snapshot.consent !== "unknown" || dismissed))
-    return (
-      <div className="mx-auto max-w-7xl px-4 py-3">
-        <Button
-          variant="link"
-          type="button"
-          onClick={() => setEditing(true)}
-          className="h-11 px-0 text-inherit underline underline-offset-4"
-        >
-          {vi ? "Cài đặt quyền riêng tư" : "Privacy settings"}
-        </Button>
-      </div>
-    );
+    return null;
 
   const live = snapshot.mode === "live";
   const title = vi
