@@ -87,7 +87,7 @@ export function LocalGa4TestPanel({ token }: { token: string }) {
       {snapshot.consent !== "granted" && (
         <p role="status">
           {vi
-            ? "Cần đồng ý ở mục Quyền riêng tư phân tích trước."
+            ? "Cần đồng ý ở mục Cài đặt quyền riêng tư trước."
             : "Grant analytics consent first in privacy preferences."}
         </p>
       )}

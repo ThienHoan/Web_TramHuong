@@ -95,8 +95,8 @@ export function policySections(key: PolicyKey, en: boolean): LegalSection[] {
           "The site uses login sessions, cart and checkout information to operate. The login “Remember me” option saves your email on the device. New chat conversations stay in page memory; clearing chat also removes any previous stored history on this device.",
         ],
         [
-          "Phân tích tùy chọn chỉ hoạt động sau lựa chọn đồng ý, theo chế độ được bật. Bạn có thể từ chối hoặc thay đổi lựa chọn ở “Quyền riêng tư phân tích”; việc từ chối không ngăn mua hàng. Khi đang tắt, website không hiển thị banner xin đồng ý cho chức năng phân tích đó.",
-          "Optional analytics requires consent and an enabled collection mode. Decline or change your choice using “Analytics privacy preferences”; declining does not prevent shopping. When analytics is disabled, its consent banner is not shown.",
+          "Phân tích tùy chọn chỉ hoạt động sau lựa chọn đồng ý, theo chế độ được bật. Bạn có thể từ chối hoặc thay đổi lựa chọn ở “Cài đặt quyền riêng tư”; việc từ chối không ngăn mua hàng. Khi đang tắt, website không hiển thị banner xin đồng ý cho chức năng phân tích đó.",
+          "Optional analytics requires consent and an enabled collection mode. Decline or change your choice using “Privacy settings”; declining does not prevent shopping. When analytics is disabled, its consent banner is not shown.",
         ],
         [
           "Khi bật, phân tích dùng Google Analytics 4 (Google) và đặt cookie _ga sau khi bạn đồng ý. Chỉ gửi đường dẫn trang đã ẩn mã đơn/tham số, mã sản phẩm, giá, số lượng và nhóm lựa chọn giao hàng/thanh toán. Không gửi họ tên, điện thoại, email, địa chỉ, mã đơn hay dữ liệu thanh toán; tắt tín hiệu quảng cáo và Google Signals. Từ chối hoặc thu hồi đồng ý sẽ dừng gửi và xóa cookie _ga trên trang này.",
@@ -192,8 +192,8 @@ export function policySections(key: PolicyKey, en: boolean): LegalSection[] {
         "Use email or the contact form and state the purpose: data access/correction/deletion, consent withdrawal, restriction or an order complaint. Provide only what is needed to locate your record; never send passwords, OTPs or unsolicited identity documents.",
       ],
       [
-        "Phân tích tùy chọn có thể tắt ngay bằng nút “Quyền riêng tư phân tích”. Với dữ liệu cần duy trì cho giao dịch hoặc nghĩa vụ pháp luật, cửa hàng cần xem xét căn cứ và giải thích phạm vi có thể xử lý yêu cầu.",
-        "Optional analytics can be disabled immediately using “Analytics privacy preferences”. For records needed for transactions or legal duties, the seller must assess and explain which parts of a request can be fulfilled.",
+        "Phân tích tùy chọn có thể tắt ngay bằng nút “Cài đặt quyền riêng tư”. Với dữ liệu cần duy trì cho giao dịch hoặc nghĩa vụ pháp luật, cửa hàng cần xem xét căn cứ và giải thích phạm vi có thể xử lý yêu cầu.",
+        "Optional analytics can be disabled immediately using “Privacy settings”. For records needed for transactions or legal duties, the seller must assess and explain which parts of a request can be fulfilled.",
       ],
       [
         "Quy trình xác minh, người phụ trách và thời hạn xử lý theo loại yêu cầu cần được hoàn thiện, đối chiếu quy định hiện hành trước khi công bố chính thức. Trang này không tự động xóa tài khoản, đơn hàng hoặc dữ liệu trên dịch vụ bên thứ ba.",
