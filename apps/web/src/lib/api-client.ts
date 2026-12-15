@@ -96,7 +96,6 @@ export const createReview = reviewService.createReview;
 export const getMyReviews = reviewService.getMyReviews;
 export const updateReview = reviewService.updateReview;
 export const deleteReview = reviewService.deleteReview;
-export const seedReview = reviewService.seedReview;
 
 // Wishlist
 export const toggleWishlist = wishlistService.toggleWishlist;

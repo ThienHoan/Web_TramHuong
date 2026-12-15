@@ -175,5 +175,32 @@ describe('SePay persistence and shipping lifecycle regression', () => {
         expect(verifyPayment).not.toHaveBeenCalled();
       },
     );
+    describe('receiving account check', () => {
+      beforeEach(() => {
+        process.env.SEPAY_ACCOUNT_NUMBER = '0123 456 789';
+      });
+      afterEach(() => {
+        delete process.env.SEPAY_ACCOUNT_NUMBER;
+      });
+      it('applies transfers to the configured shop account', async () => {
+        await controller.sepayWebhook(
+          { ...payload, transferType: 'in', accountNumber: '0123456789' },
+          request,
+        );
+        expect(verifyPayment).toHaveBeenCalledWith(id, 200000, '1');
+      });
+      it.each(['9999999999', undefined])(
+        'acknowledges but never applies money sent to account %s',
+        async (accountNumber) => {
+          await expect(
+            controller.sepayWebhook(
+              { ...payload, transferType: 'in', accountNumber },
+              request,
+            ),
+          ).resolves.toMatchObject({ success: true });
+          expect(verifyPayment).not.toHaveBeenCalled();
+        },
+      );
+    });
   });
 });

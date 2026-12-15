@@ -117,31 +117,6 @@ export class ReviewsService {
     return data as ReviewRecord;
   }
 
-  async createGuestSeed(
-    productId: string,
-    rating: number,
-    comment: string,
-    reviewerName: string,
-    reviewerAvatar?: string,
-  ) {
-    const { data, error } = await this.client
-      .from('reviews')
-      .insert({
-        product_id: productId,
-        rating,
-        comment,
-        reviewer_name: reviewerName,
-        reviewer_avatar: reviewerAvatar,
-        is_verified: true,
-        user_id: null,
-      })
-      .select()
-      .single();
-
-    if (error) throw new BadRequestException(error.message);
-    return data as ReviewRecord;
-  }
-
   async findAllForProduct(productId: string) {
     // Fetch reviews with User info
     const { data: reviews, error } = await this.client

@@ -85,15 +85,7 @@ export class OrdersController {
   @Post('sepay-webhook')
   @Public()
   async sepayWebhook(@Body() body: any, @Request() req: ExpressRequest) {
-    // Security Check: Verify API Key or SePay Source
-    // SePay sends 'Authorization' header optionally, or we can check a shared secret?
-    // Plan said: "Protects webhook by secret/API key".
-    // Let's assume we use a headers check 'x-sepay-api-key' or token.
-    // Or if SePay just POSTs data, we rely on matching the content's Order ID and Transaction Code.
-    // But user specifically asked for "Secret/API Key protection".
-    // Assuming we configured SePay to send a key in headers or it's standard.
-    // Let's implement a check for 'x-api-key' header against ENV variable.
-
+    // SePay sends "Authorization: Apikey <key>"; x-api-key is accepted too.
     const rawHeader = req.headers['x-api-key'] || req.headers['authorization'];
     // Remove 'Apikey ' or 'Bearer ' prefix to get just the key
     const apiKey = rawHeader
@@ -109,12 +101,26 @@ export class OrdersController {
 
     // SePay body structure: { id, gateway, transactionDate, accountNumber, subAccount, content, transferType, transferAmount, ... }
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-    const { content, transferAmount, transferType, id } = body;
+    const { content, transferAmount, transferType, id, accountNumber } = body;
 
     // A SePay webhook can also be set to report outgoing transfers (for example a
     // refund whose memo quotes the order ID). Only money coming in can pay an order.
     if (transferType !== 'in') {
       return { success: true, reason: 'Ignored: not an incoming transfer' };
+    }
+
+    // One SePay account can link several bank accounts. Only money that reached
+    // the shop's receiving account may pay an order. Acknowledge (no retry) but
+    // never apply a transfer to another account.
+    const shopAccount = process.env.SEPAY_ACCOUNT_NUMBER?.replace(/\s/g, '');
+    if (
+      shopAccount &&
+      String(accountNumber ?? '').replace(/\s/g, '') !== shopAccount
+    ) {
+      return {
+        success: true,
+        reason: 'Ignored: not the shop receiving account',
+      };
     }
 
     if (!content) return { success: false, reason: 'No content' };

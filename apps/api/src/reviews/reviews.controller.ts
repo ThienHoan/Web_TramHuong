@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import type { Request as ExpressRequest } from 'express';
 import { ReviewsService } from './reviews.service';
-import { CreateReviewDto, SeedReviewDto } from './dto/review.dto';
+import { CreateReviewDto } from './dto/review.dto';
 import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Public } from '../auth/public.decorator';
@@ -49,18 +49,6 @@ export class ReviewsController {
       body.productId,
       body.rating,
       body.comment,
-    );
-  }
-
-  @Post('seed')
-  @Roles(Role.ADMIN)
-  async seed(@Body() body: SeedReviewDto) {
-    return this.reviewsService.createGuestSeed(
-      body.productId,
-      body.rating,
-      body.comment,
-      body.reviewerName,
-      body.reviewerAvatar,
     );
   }
 

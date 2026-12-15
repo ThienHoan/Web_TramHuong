@@ -6,14 +6,6 @@ export interface UpdateReviewDto {
     comment?: string;
 }
 
-export interface SeedReviewDto {
-    productId: string;
-    rating: number;
-    comment: string;
-    reviewerName?: string;
-    reviewerAvatar?: string;
-}
-
 export const reviewService = {
     async getReviews(productId: string): Promise<ReviewResponse> {
         try {
@@ -78,22 +70,4 @@ export const reviewService = {
             throw e;
         }
     },
-
-    async seedReview(data: SeedReviewDto): Promise<Review> {
-        try {
-            const res = await fetch(`${API_URL}/reviews/seed`, {
-                method: 'POST',
-                headers: getHeaders(),
-                body: JSON.stringify(data),
-            });
-            if (!res.ok) {
-                const err = await res.json() as { message?: string };
-                throw new Error(err.message || 'Failed to seed review');
-            }
-            return await res.json() as Review;
-        } catch (e) {
-            console.error("Seed Review Error:", e);
-            throw e;
-        }
-    }
 };

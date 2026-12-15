@@ -406,6 +406,15 @@ export function CheckoutVoucher({
 }
 
 export type CheckoutPaymentMethod = "cod" | "sepay" | "showroom";
+
+// Bank details are inlined at build time. Without them the payment page cannot
+// show a QR code, so bank transfer is not offered at all.
+export const SEPAY_AVAILABLE = Boolean(
+  process.env.NEXT_PUBLIC_BANK_CODE &&
+    process.env.NEXT_PUBLIC_BANK_ACC &&
+    process.env.NEXT_PUBLIC_BANK_NAME,
+);
+
 export function PaymentOptions({
   value,
   onChange,
@@ -427,14 +436,20 @@ export function PaymentOptions({
         ? "Pay the courier when your order arrives."
         : "Thanh toán cho nhân viên giao hàng khi nhận đơn.",
     },
-    {
-      value: "sepay" as const,
-      icon: CreditCard,
-      title: en ? "Bank transfer · SePay" : "Chuyển khoản ngân hàng · SePay",
-      description: en
-        ? "See your payment QR code and transfer details after placing your order."
-        : "Nhận mã QR và hướng dẫn chuyển khoản sau khi đặt hàng.",
-    },
+    ...(SEPAY_AVAILABLE
+      ? [
+          {
+            value: "sepay" as const,
+            icon: CreditCard,
+            title: en
+              ? "Bank transfer · SePay"
+              : "Chuyển khoản ngân hàng · SePay",
+            description: en
+              ? "See your payment QR code and transfer details after placing your order."
+              : "Nhận mã QR và hướng dẫn chuyển khoản sau khi đặt hàng.",
+          },
+        ]
+      : []),
     ...(allowPickup
       ? [
           {
