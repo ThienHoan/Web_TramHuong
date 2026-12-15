@@ -67,6 +67,7 @@ export default function TraditionalHeader() {
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         locale={locale}
+        theme="atelier"
       />
       <header
         className={`atelier-header sticky top-0 z-50 w-full transition-all duration-300 border-b border-trad-border-warm font-display ${scrolled ? "bg-trad-bg-light/95 backdrop-blur-md" : "bg-trad-bg-light/95"}`}
@@ -114,16 +115,27 @@ export default function TraditionalHeader() {
 
             {/* Actions */}
             <div className="tp-header-actions flex items-center gap-4">
-              {/* Search Input Trigger */}
+              {/* Search Input Trigger (wide desktop) */}
               <button
+                type="button"
                 onClick={handleSearchClick}
-                className="tp-search-trigger relative group"
-                aria-label="Tìm kiếm sản phẩm"
+                className="tp-search-trigger items-center gap-2.5 pl-3.5 pr-4 py-2 min-h-10 bg-trad-bg-warm border border-trad-border-warm rounded-full text-xs text-trad-text-muted hover:border-trad-primary hover:text-trad-text-main transition-colors group"
+                aria-label="Tìm sản phẩm và bài viết"
+                title="Tìm sản phẩm và bài viết"
               >
-                <div className="pl-10 pr-4 py-2 bg-trad-bg-warm border border-trad-border-warm rounded-full text-sm text-left w-40 text-trad-text-muted cursor-pointer group-hover:border-trad-primary transition-colors">
-                  Tìm kiếm...
-                </div>
-                <AppIcon name="search" className="absolute left-3 top-2.5 text-trad-text-muted !text-[18px] group-hover:text-trad-primary transition-colors" />
+                <AppIcon name="search" className="text-trad-primary !text-[17px]" />
+                <span className="whitespace-nowrap">Tìm sản phẩm, bài viết…</span>
+              </button>
+
+              {/* Search Icon Trigger (mobile, tablet, and compact desktop) */}
+              <button
+                type="button"
+                onClick={handleSearchClick}
+                className="tp-search-trigger-icon min-h-11 min-w-11 flex items-center justify-center rounded-full text-trad-text-main hover:text-trad-primary hover:bg-trad-bg-warm transition-colors"
+                aria-label="Tìm sản phẩm và bài viết"
+                title="Tìm sản phẩm và bài viết"
+              >
+                <AppIcon name="search" className="!text-[20px]" />
               </button>
 
               {/* Wishlist */}
@@ -255,11 +267,13 @@ export default function TraditionalHeader() {
             <nav className="flex flex-col gap-4">
               {/* Mobile Search */}
               <button
+                type="button"
                 onClick={handleSearchClick}
+                aria-label="Tìm sản phẩm và bài viết"
                 className="relative w-full mb-2 group"
               >
-                <div className="w-full pl-10 pr-4 py-3 bg-trad-bg-warm border border-trad-border-warm rounded-lg text-base text-left text-trad-text-muted/70 group-hover:border-trad-primary transition-colors">
-                  Tìm kiếm sản phẩm...
+                <div className="w-full pl-10 pr-4 py-3 bg-trad-bg-warm border border-trad-border-warm rounded-lg text-base text-left text-trad-text-muted group-hover:border-trad-primary transition-colors">
+                  Tìm sản phẩm, bài viết…
                 </div>
                 <AppIcon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-trad-text-muted !text-[20px] group-hover:text-trad-primary" />
               </button>

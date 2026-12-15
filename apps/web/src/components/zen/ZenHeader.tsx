@@ -16,7 +16,7 @@ export default function ZenHeader({ locale }: { locale: string }) {
 
     return (
         <>
-            <ZenSearchOverlay isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} locale={locale} />
+            <ZenSearchOverlay isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} locale={locale} theme="zen" />
             <nav className="tp-zen-header fixed w-full z-50 bg-zen-50/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-zen-200/50 dark:border-zinc-800 transition-colors duration-300">
                 <div className="max-w-[1920px] mx-auto px-6 lg:px-12 h-24 flex items-center justify-between">
                     <div className="flex items-center gap-12">
@@ -30,7 +30,23 @@ export default function ZenHeader({ locale }: { locale: string }) {
                         </div>
                     </div>
                     <div className="tp-zen-actions flex items-center text-zen-800 dark:text-gray-300">
-                        <button aria-label="Search" onClick={() => setIsSearchOpen(true)} className="hover:text-zen-primary transition-colors hidden sm:block">
+                        <button
+                            type="button"
+                            aria-label="Search products and journal"
+                            title="Search products and journal"
+                            onClick={() => setIsSearchOpen(true)}
+                            className="hidden lg:inline-flex items-center gap-2.5 px-4 py-2 min-h-10 rounded-sm border border-zen-200 dark:border-zinc-800 bg-white/75 dark:bg-zinc-900/75 text-xs tracking-wide text-zen-800/75 dark:text-zinc-300 hover:border-zen-secondary hover:text-zen-900 dark:hover:text-white transition-colors"
+                        >
+                            <AppIcon name="search" className="font-light text-[16px]" />
+                            <span className="whitespace-nowrap">Search products, journal…</span>
+                        </button>
+                        <button
+                            type="button"
+                            aria-label="Search products and journal"
+                            title="Search products and journal"
+                            onClick={() => setIsSearchOpen(true)}
+                            className="lg:hidden min-h-11 min-w-11 flex items-center justify-center hover:text-zen-primary transition-colors"
+                        >
                             <AppIcon name="search" className="font-light text-[22px]" />
                         </button>
 

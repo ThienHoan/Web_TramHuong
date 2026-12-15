@@ -120,9 +120,12 @@
     display: none;
   }
 }
-@media (min-width: 1600px) {
+@media (min-width: 1440px) {
   .tp-search-trigger {
-    display: block;
+    display: inline-flex;
+  }
+  .tp-search-trigger-icon {
+    display: none;
   }
 }
 .tp-container {
