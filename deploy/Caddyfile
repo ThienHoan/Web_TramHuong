@@ -10,10 +10,12 @@ www.{$DOMAIN} {
 	encode zstd gzip
 
 	header {
-		Strict-Transport-Security "max-age=31536000"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "SAMEORIGIN"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		Cross-Origin-Opener-Policy "same-origin-allow-popups"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		-Server
 	}
 
@@ -29,6 +31,9 @@ www.{$DOMAIN} {
 
 	# Website (Next.js).
 	handle {
+		header {
+			Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://rzbcqbbkjbylvdpoixhp.supabase.co wss://rzbcqbbkjbylvdpoixhp.supabase.co https://challenges.cloudflare.com https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https://*.ingest.us.sentry.io https://qr.sepay.vn; frame-src 'self' https://challenges.cloudflare.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+		}
 		reverse_proxy web:3000
 	}
 }
