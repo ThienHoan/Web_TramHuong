@@ -17,6 +17,7 @@ import Colors from '@/constants/Colors';
 import {
   type CreatedOrder,
   SHOP_CONTACT,
+  formatOrderCode,
   formatVnd,
   lookupOrder,
   orderStatusLabel,
@@ -76,9 +77,9 @@ export default function SupportScreen() {
             <TextInput
               value={orderCode}
               onChangeText={setOrderCode}
-              placeholder="Ví dụ: a1b2c3d4-..."
+              placeholder="Ví dụ: TP3F8A12C9"
               placeholderTextColor={Colors.brand.muted}
-              autoCapitalize="none"
+              autoCapitalize="characters"
               style={styles.input}
             />
           </View>
@@ -109,6 +110,12 @@ export default function SupportScreen() {
 
           {foundOrder && (
             <View style={styles.resultBox}>
+              <View style={styles.resultRow}>
+                <Text style={styles.resultLabel}>Mã đơn</Text>
+                <Text style={styles.resultValue}>
+                  {formatOrderCode(foundOrder.id)}
+                </Text>
+              </View>
               <View style={styles.resultRow}>
                 <Text style={styles.resultLabel}>Trạng thái</Text>
                 <Text style={styles.resultBadge}>

@@ -358,9 +358,19 @@ export function displayPrice(product: Product): number {
   return Number(product.price) || 0;
 }
 
+export function formatOrderCode(orderId?: string | null): string {
+  if (!orderId) return '';
+  const hex = orderId.replace(/-/g, '').trim();
+  if (/^[0-9a-f]{8,}$/i.test(hex)) {
+    return `TP${hex.slice(0, 8).toUpperCase()}`;
+  }
+  return orderId.trim().toUpperCase();
+}
+
 export function sepayQrUrl(orderId: string, amount: number): string {
   const rounded = Math.round(amount);
-  return `https://qr.sepay.vn/img?bank=${encodeURIComponent(BANK_INFO.code)}&acc=${encodeURIComponent(BANK_INFO.acc)}&template=compact&amount=${rounded}&des=${encodeURIComponent(orderId)}`;
+  const orderCode = formatOrderCode(orderId);
+  return `https://qr.sepay.vn/img?bank=${encodeURIComponent(BANK_INFO.code)}&acc=${encodeURIComponent(BANK_INFO.acc)}&template=compact&amount=${rounded}&des=${encodeURIComponent(orderCode)}`;
 }
 
 export function blogCategoryLabel(category?: string): string {

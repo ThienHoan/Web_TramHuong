@@ -28,3 +28,11 @@ export function specifications(raw: unknown): { key: string; value: string }[] {
   return raw.split(/\n|\. (?=[^.:]+:)/).map(line => { const i = line.indexOf(':'); return i > -1 ? {key: line.slice(0,i).trim(), value: line.slice(i+1).trim()} : {key: '', value: line.trim()}; }).filter(row => row.value);
 }
 export const formatVnd = (value: number, locale = 'vi') => new Intl.NumberFormat(locale === 'vi' ? 'vi-VN' : 'en-US', {style:'currency', currency:'VND', maximumFractionDigits:0}).format(value);
+export function formatOrderCode(orderId?: string | null): string {
+  if (!orderId) return '';
+  const hex = orderId.replace(/-/g, '').trim();
+  if (/^[0-9a-f]{8,}$/i.test(hex)) {
+    return `TP${hex.slice(0, 8).toUpperCase()}`;
+  }
+  return orderId.trim().toUpperCase();
+}

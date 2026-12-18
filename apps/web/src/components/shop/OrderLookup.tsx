@@ -9,6 +9,7 @@ import { lookupOrder, type OrderLookupResult } from '@/lib/api-client';
 import { ShopFooter, ShopHeader } from '@/components/layout/ShopChrome';
 import { useBilingual } from '@/hooks/useBilingual';
 import { useCurrency } from '@/hooks/useCurrency';
+import { formatOrderCode } from '@/lib/commerce';
 
 const STATUS: Record<string, { vi: string; en: string; tone: string }> = {
     PENDING: { vi: 'Đang xử lý', en: 'Processing', tone: 'wait' },
@@ -48,7 +49,7 @@ function OrderResult({ order }: { order: OrderLookupResult }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 id="order-result-title" ref={heading} tabIndex={-1} className="type-h3 outline-none">
-                        {t('Đơn', 'Order')} #{order.id.slice(0, 8)}
+                        {t('Đơn', 'Order')} {formatOrderCode(order.id)}
                     </h2>
                     <p className="shop-hint mt-1">
                         {t('Đặt ngày', 'Placed on')} {new Date(order.created_at).toLocaleDateString(en ? 'en-GB' : 'vi-VN', { year: 'numeric', month: 'long', day: 'numeric' })}
@@ -134,7 +135,7 @@ export default function OrderLookup() {
                     <form onSubmit={submit} className="shop-card mt-8 flex flex-col gap-5">
                         <label className="shop-field">
                             {t('Mã đơn hàng', 'Order code')}
-                            <input required value={orderCode} onChange={(event) => setOrderCode(event.target.value)} autoComplete="off" spellCheck={false} />
+                            <input required value={orderCode} onChange={(event) => setOrderCode(event.target.value)} placeholder={t('Ví dụ: TP3F8A12C9', 'e.g. TP3F8A12C9')} autoComplete="off" spellCheck={false} />
                         </label>
                         <label className="shop-field">
                             {t('Số điện thoại hoặc email', 'Phone number or email')}

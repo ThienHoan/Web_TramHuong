@@ -17,6 +17,7 @@ import '@/components/shop/shop.css';
 const ZALO_URL = CONTACT_CHANNELS.find((channel) => channel.label === 'Zalo')?.href;
 import { useBilingual } from '@/hooks/useBilingual';
 import { useCurrency } from '@/hooks/useCurrency';
+import { formatOrderCode } from '@/lib/commerce';
 
 type LineItem = { title: string; image?: string; quantity: number; price: number | string; variant_name?: string | null };
 type PlacedOrder = {
@@ -45,10 +46,11 @@ export default function CheckoutSuccessPage() {
         }
     }, [orderId, router, session]);
 
+    const orderCode = formatOrderCode(orderId);
     const copyId = async () => {
-        if (!orderId) return;
+        if (!orderCode) return;
         try {
-            await navigator.clipboard.writeText(orderId);
+            await navigator.clipboard.writeText(orderCode);
             setCopied(true);
             setTimeout(() => setCopied(false), 2000);
         } catch {
@@ -78,7 +80,7 @@ export default function CheckoutSuccessPage() {
                         <p className="shop-hint">{t('Mã đơn hàng', 'Order code')}</p>
                         <p className="mb-3 text-base">{t('Hãy lưu mã đơn hoặc chụp màn hình để tra cứu. Nếu không nhập email, đây là nơi nhận mã đơn của bạn.', 'Save this code or take a screenshot to track your order. Without an email, this page is where you receive your order code.')}</p>
                         <div className="mt-1 flex items-center justify-between gap-3">
-                            <p className="min-w-0 break-all font-mono text-lg font-semibold">{orderId}</p>
+                            <p className="min-w-0 break-all font-mono text-xl font-semibold tracking-wide">{orderCode}</p>
                             <button type="button" onClick={copyId} className="shop-btn shop-btn-secondary shrink-0 !min-h-11 !px-3" aria-label={t('Sao chép mã đơn hàng', 'Copy order code')}>
                                 {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
                                 <span className="text-sm">{copied ? t('Đã chép', 'Copied') : t('Sao chép', 'Copy')}</span>

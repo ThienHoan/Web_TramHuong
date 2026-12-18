@@ -11,6 +11,7 @@ import { ShopFooter, ShopHeader } from '@/components/layout/ShopChrome';
 import { SHOP_CONTACT } from '@/lib/legal';
 import { useBilingual } from '@/hooks/useBilingual';
 import { useCurrency } from '@/hooks/useCurrency';
+import { formatOrderCode } from '@/lib/commerce';
 import type { Order } from '@/types/order';
 
 const BANK_CODE = process.env.NEXT_PUBLIC_BANK_CODE;
@@ -108,10 +109,11 @@ export default function CheckoutPaymentPage() {
     }, [order?.payment_deadline]);
 
     const amount = Math.round(Number(order?.total ?? 0));
+    const orderCode = formatOrderCode(order?.id);
     const expired = remaining === 0 || order?.status === 'EXPIRED' || order?.status === 'CANCELED';
     const bankReady = !!(BANK_CODE && BANK_ACC && BANK_NAME);
-    const qrUrl = order?.id && bankReady
-        ? `https://qr.sepay.vn/img?bank=${BANK_CODE}&acc=${BANK_ACC}&template=compact&amount=${amount}&des=${order.id}`
+    const qrUrl = orderCode && bankReady
+        ? `https://qr.sepay.vn/img?bank=${BANK_CODE}&acc=${BANK_ACC}&template=compact&amount=${amount}&des=${encodeURIComponent(orderCode)}`
         : '';
 
     const downloadQr = async () => {
@@ -177,12 +179,12 @@ export default function CheckoutPaymentPage() {
                                 <p className="text-[15px] font-medium">{BANK_NAME}</p>
                             </div>
                             <CopyRow label={t('Số tài khoản', 'Account number')} value={BANK_ACC ?? ''} />
-                            <CopyRow label={t('Nội dung chuyển khoản', 'Transfer reference')} value={order?.id ?? ''} hint={t('Cần đúng nội dung này để đơn được xác nhận tự động.', 'Use this exact reference so the order is confirmed automatically.')} />
+                            <CopyRow label={t('Nội dung chuyển khoản', 'Transfer reference')} value={orderCode} hint={t('Cần đúng nội dung này để đơn được xác nhận tự động.', 'Use this exact reference so the order is confirmed automatically.')} />
                         </div>
                         {waiting && <p role="status" className="shop-hint mt-4">{t('Chưa thấy tiền về. Trang sẽ tự chuyển khi ngân hàng xác nhận, thường trong vài phút.', 'We have not received it yet. This page will move on by itself once the bank confirms, usually within a few minutes.')}</p>}
                         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                             <button type="button" onClick={confirmPaid} className="shop-btn flex-1">{t('Tôi đã chuyển khoản', 'I have paid')}</button>
-                            <Link href={`/order-lookup?code=${order?.id ?? ''}`} className="shop-btn shop-btn-secondary flex-1">{t('Tra cứu đơn', 'Track order')}</Link>
+                            <Link href={`/order-lookup?code=${orderCode}`} className="shop-btn shop-btn-secondary flex-1">{t('Tra cứu đơn', 'Track order')}</Link>
                         </div>
                     </section>
                 </div>

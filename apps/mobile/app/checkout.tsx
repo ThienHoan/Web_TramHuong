@@ -24,6 +24,7 @@ import {
   LEGAL_POLICY_VERSION,
   calculateShipping,
   createOrder,
+  formatOrderCode,
   formatVnd,
   generateUuidV4,
   getOrderStatus,
@@ -135,6 +136,7 @@ export default function CheckoutScreen() {
   const handleShareTransferInfo = async () => {
     if (!order) return;
     const amount = Math.round(Number(order.total ?? grandTotal));
+    const orderCode = formatOrderCode(order.id);
     await Share.share({
       message: [
         `Chuyển khoản đơn hàng Thiên Phúc`,
@@ -142,7 +144,7 @@ export default function CheckoutScreen() {
         `Số tài khoản: ${BANK_INFO.acc}`,
         `Chủ tài khoản: ${BANK_INFO.name}`,
         `Số tiền: ${formatVnd(amount)}`,
-        `Nội dung CK: ${order.id}`,
+        `Nội dung CK: ${orderCode}`,
       ].join('\n'),
     });
   };
@@ -163,6 +165,7 @@ export default function CheckoutScreen() {
 
   if (step === 'payment' && order) {
     const amount = Math.round(Number(order.total ?? grandTotal));
+    const orderCode = formatOrderCode(order.id);
     const qrUri = sepayQrUrl(order.id, amount);
 
     return (
@@ -191,7 +194,7 @@ export default function CheckoutScreen() {
             <InfoRow label="Số tài khoản" value={BANK_INFO.acc} />
             <InfoRow label="Chủ tài khoản" value={BANK_INFO.name} />
             <InfoRow label="Số tiền" value={formatVnd(amount)} highlight />
-            <InfoRow label="Nội dung CK" value={order.id} mono />
+            <InfoRow label="Nội dung CK" value={orderCode} highlight />
           </View>
 
           <Pressable
@@ -227,7 +230,7 @@ export default function CheckoutScreen() {
           </Text>
 
           <View style={styles.infoTable}>
-            <InfoRow label="Mã đơn hàng" value={order.id} mono />
+            <InfoRow label="Mã đơn hàng" value={formatOrderCode(order.id)} highlight />
             <InfoRow
               label="Tổng thanh toán"
               value={formatVnd(Number(order.total ?? grandTotal))}

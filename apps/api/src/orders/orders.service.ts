@@ -100,53 +100,85 @@ export class OrdersService {
     return cleaned;
   }
 
-  async lookupOrder(dto: LookupOrderDto) {
-    const { orderCode, emailOrPhone } = dto;
+  private extractUuid(raw: string): string | null {
+    const uuidMatch = raw.match(
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+    );
+    if (uuidMatch) return uuidMatch[0].toLowerCase();
 
-    // Clean input
-    const cleanEmailOrPhone = emailOrPhone.trim().toLowerCase();
-
-    // 1. Find Order by ID (UUID usually)
-    // Note: Using 'id' for orderCode. If strict UUID validation fails on DB side, it handles it.
-    const { data: order, error } = await this.client
-      .from('orders')
-      .select('*')
-      .eq('id', orderCode)
-      .single();
-
-    if (error || !order) {
-      // Generic error for security
-      throw new NotFoundException(
-        'Không tìm thấy đơn hàng. Vui lòng kiểm tra lại mã đơn và thông tin xác thực.',
-      );
+    const hex32Match = raw.match(/[0-9a-f]{32}/i);
+    if (hex32Match) {
+      const hex = hex32Match[0].toLowerCase();
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
     }
+    return null;
+  }
 
-    // 2. Verify Email OR Phone from shipping_info
-    const shippingInfo = (order.shipping_info as unknown as ShippingInfo) || {};
+  private extractShortHexPrefix(raw: string): string | null {
+    const prefixed = raw.match(/(?:^|[^a-z0-9])#?TP([0-9a-f]{8})(?:[^a-z0-9]|$)/i);
+    if (prefixed) return prefixed[1].toLowerCase();
+
+    const bare = raw.trim().replace(/^#/, '');
+    if (/^[0-9a-f]{8}$/i.test(bare)) return bare.toLowerCase();
+    return null;
+  }
+
+  private matchesOrderContact(
+    shippingInfo: ShippingInfo,
+    cleanEmailOrPhone: string,
+  ): boolean {
     const orderEmail = (shippingInfo.email || '').trim().toLowerCase();
     const orderPhone = (shippingInfo.phone || '').trim();
-
-    let isMatch = false;
-
-    // Check if input is email
     if (cleanEmailOrPhone.includes('@')) {
-      // Email match
-      isMatch = orderEmail === cleanEmailOrPhone;
-    } else {
-      // Assume phone number - normalize both sides
-      const normalizedInputPhone =
-        this.normalizeVietnamesePhone(cleanEmailOrPhone);
-      const normalizedOrderPhone = this.normalizeVietnamesePhone(orderPhone);
+      return orderEmail === cleanEmailOrPhone;
+    }
+    const normalizedInputPhone =
+      this.normalizeVietnamesePhone(cleanEmailOrPhone);
+    const normalizedOrderPhone = this.normalizeVietnamesePhone(orderPhone);
+    return normalizedInputPhone === normalizedOrderPhone;
+  }
 
-      // Strict match after normalization
-      isMatch = normalizedInputPhone === normalizedOrderPhone;
+  async lookupOrder(dto: LookupOrderDto) {
+    const { orderCode, emailOrPhone } = dto;
+    const cleanEmailOrPhone = emailOrPhone.trim().toLowerCase();
+    const cleanCode = orderCode.trim();
+
+    let candidates: any[] = [];
+    const uuid = this.extractUuid(cleanCode);
+    if (uuid) {
+      const { data: order, error } = await this.client
+        .from('orders')
+        .select('*')
+        .eq('id', uuid)
+        .single();
+      if (!error && order) candidates = [order];
+    } else {
+      const prefix = this.extractShortHexPrefix(cleanCode);
+      if (prefix) {
+        const { data: orders, error } = await this.client
+          .from('orders')
+          .select('*')
+          .gte('id', `${prefix}-0000-0000-0000-000000000000`)
+          .lte('id', `${prefix}-ffff-ffff-ffff-ffffffffffff`)
+          .limit(5);
+        if (!error && orders?.length) candidates = orders;
+      }
     }
 
-    if (!isMatch) {
+    const order = candidates.find((candidate) =>
+      this.matchesOrderContact(
+        (candidate.shipping_info as unknown as ShippingInfo) || {},
+        cleanEmailOrPhone,
+      ),
+    );
+
+    if (!order) {
       throw new NotFoundException(
         'Không tìm thấy đơn hàng. Vui lòng kiểm tra lại mã đơn và thông tin xác thực.',
       );
     }
+
+    const shippingInfo = (order.shipping_info as unknown as ShippingInfo) || {};
 
     // 3. Return Safe Data
     return {
@@ -753,41 +785,44 @@ export class OrdersService {
     transactionCode: string,
   ) {
     this.logger.log('Verifying SePay payment');
-    // Regex for UUID (Standard)
-    const uuidRegex =
-      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-    const match = content.match(uuidRegex);
+    const fullOrderId = this.extractUuid(content);
+    const shortPrefix = fullOrderId
+      ? null
+      : this.extractShortHexPrefix(content);
 
-    let orderId = match ? match[0] : null;
-
-    // Fallback: Check for UUID without hyphens (some banks strip special chars)
-    if (!orderId) {
-      const hex32Regex = /[0-9a-f]{32}/i;
-      const matchHex = content.match(hex32Regex);
-      if (matchHex) {
-        const raw = matchHex[0];
-        // Reconstruct UUID: 8-4-4-4-12
-        orderId = `${raw.slice(0, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 16)}-${raw.slice(16, 20)}-${raw.slice(20)}`;
-      }
-    }
-
-    if (!orderId) {
+    if (!fullOrderId && !shortPrefix) {
       this.logger.warn('Payment verification failed: missing order reference');
       return { success: false, reason: 'No Order ID found' };
     }
 
-    const { data: order, error } = await this.client
-      .from('orders')
-      .select('*')
-      .eq('id', orderId)
-      .single();
+    let order: any = null;
+    if (fullOrderId) {
+      const { data, error } = await this.client
+        .from('orders')
+        .select('*')
+        .eq('id', fullOrderId)
+        .single();
+      if (!error && data) order = data;
+    } else if (shortPrefix) {
+      const { data, error } = await this.client
+        .from('orders')
+        .select('*')
+        .gte('id', `${shortPrefix}-0000-0000-0000-000000000000`)
+        .lte('id', `${shortPrefix}-ffff-ffff-ffff-ffffffffffff`)
+        .limit(2);
+      if (!error && data?.length === 1) {
+        order = data[0];
+      }
+    }
 
-    if (error || !order) {
+    if (!order) {
       this.logger.warn(
-        `Payment Verification Failed: Order ${orderId} not found`,
+        `Payment Verification Failed: Order ${fullOrderId ?? shortPrefix} not found`,
       );
       return { success: false, reason: 'Order not found' };
     }
+
+    const orderId = String(order.id);
 
     // Idempotency Check
     if (order.payment_status === 'paid') {
