@@ -34,7 +34,7 @@
 .shop-results-heading a:hover { color:#84612f; }
 
 .shop-product-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:38px 24px; }
-.shop-product-card { min-width:0; display:flex; flex-direction:column; align-items:flex-start; }
+.shop-product-card { min-width:0; height:100%; display:flex; flex-direction:column; align-items:flex-start; }
 .shop-product-photo-wrap { position:relative; width:100%; }
 .shop-product-photo-wrap .shop-product-wishlist { position:absolute; top:8px; right:8px; display:grid; place-items:center; width:32px; height:32px; padding:0; border-radius:50%; background:#fffdf8e6; box-shadow:0 1px 6px #171a1714; }
 .shop-product-wishlist svg,.shop-product-quick svg { width:15px; height:15px; }
@@ -56,10 +56,12 @@
 @media(hover:none){ .shop-product-nav { display:none; } }
 .shop-product-stock { position:absolute; left:8px; bottom:8px; padding:5px 9px; border-radius:var(--ui-radius-small); background:#fffdf8; font-size:11px; color:#686e61; pointer-events:none; }
 .shop-product-category { margin-top:16px; color:#756c5e; font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
-.shop-product-card h3 { margin-top:8px; color:var(--brand-pine); font:400 22px/1.3 var(--font-serif),Georgia,serif; overflow-wrap:anywhere; }
+.shop-product-card h3 { margin-top:8px; color:var(--brand-pine); font:400 22px/1.3 var(--font-serif),Georgia,serif; overflow-wrap:anywhere; text-wrap:pretty; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
 .shop-product-description { margin-top:8px; color:#6b6d62; font-size:13px; line-height:1.65; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
-.shop-product-price { margin-top:12px; font-size:16px; font-weight:500; color:#34473b; }
+.shop-product-price { margin-top:auto; padding-top:12px; display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; font-size:16px; font-weight:500; color:#34473b; }
+.shop-product-price strong { font-weight:600; }
 .shop-product-price > span { font-size:13px; font-weight:400; }
+.shop-product-original-price { font-size:13px; font-weight:400; color:#8c8374; text-decoration:line-through; }
 .shop-product-rating { display:flex; align-items:center; gap:5px; margin-top:8px; color:#8e7349; font-size:12px; }
 .shop-product-rating span { color:#76796c; }
 .shop-product-link { margin-top:8px; color:var(--brand-pine); }

@@ -17,8 +17,16 @@ export function firstAvailableVariant(product: Product) {
   return Math.max(0, product.variants?.findIndex(v => productStock(product, v) > 0) ?? 0);
 }
 export function priceRange(product: Product) {
-  const prices = product.variants?.length ? product.variants.map(v => discountPrice(product, Number(v.price))) : [discountPrice(product)];
-  return { min: Math.min(...prices), max: Math.max(...prices) };
+  const bases = product.variants?.length
+    ? product.variants.map(v => Number(v.price))
+    : [Number(product.price)];
+  const prices = bases.map(base => discountPrice(product, base));
+  return {
+    min: Math.min(...prices),
+    max: Math.max(...prices),
+    originalMin: Math.min(...bases),
+    originalMax: Math.max(...bases),
+  };
 }
 export function specifications(raw: unknown): { key: string; value: string }[] {
   if (!raw) return [];
