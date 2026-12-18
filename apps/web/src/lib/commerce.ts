@@ -17,15 +17,36 @@ export function firstAvailableVariant(product: Product) {
   return Math.max(0, product.variants?.findIndex(v => productStock(product, v) > 0) ?? 0);
 }
 export function priceRange(product: Product) {
-  const bases = product.variants?.length
-    ? product.variants.map(v => Number(v.price))
-    : [Number(product.price)];
-  const prices = bases.map(base => discountPrice(product, base));
+  const entries = product.variants?.length
+    ? product.variants.map(v => {
+        const base = Number(v.price);
+        const current = discountPrice(product, base);
+        const explicitOriginal = Number(v.original_price ?? product.original_price ?? 0);
+        const original = explicitOriginal > current ? explicitOriginal : base;
+        return { current, original };
+      })
+    : (() => {
+        const base = Number(product.price);
+        const current = discountPrice(product, base);
+        const explicitOriginal = Number(product.original_price ?? 0);
+        const original = explicitOriginal > current ? explicitOriginal : base;
+        return [{ current, original }];
+      })();
+
+  let cheapest = entries[0];
+  let maxCurrent = entries[0].current;
+  let maxOriginal = entries[0].original;
+  for (const entry of entries) {
+    if (entry.current < cheapest.current) cheapest = entry;
+    if (entry.current > maxCurrent) maxCurrent = entry.current;
+    if (entry.original > maxOriginal) maxOriginal = entry.original;
+  }
+
   return {
-    min: Math.min(...prices),
-    max: Math.max(...prices),
-    originalMin: Math.min(...bases),
-    originalMax: Math.max(...bases),
+    min: cheapest.current,
+    max: maxCurrent,
+    originalMin: cheapest.original,
+    originalMax: maxOriginal,
   };
 }
 export function specifications(raw: unknown): { key: string; value: string }[] {

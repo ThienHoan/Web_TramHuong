@@ -115,7 +115,9 @@ export class OrdersService {
   }
 
   private extractShortHexPrefix(raw: string): string | null {
-    const prefixed = raw.match(/(?:^|[^a-z0-9])#?TP([0-9a-f]{8})(?:[^a-z0-9]|$)/i);
+    const prefixed = raw.match(
+      /(?:^|[^a-z0-9])#?TP([0-9a-f]{8})(?:[^a-z0-9]|$)/i,
+    );
     if (prefixed) return prefixed[1].toLowerCase();
 
     const bare = raw.trim().replace(/^#/, '');
@@ -143,7 +145,7 @@ export class OrdersService {
     const cleanEmailOrPhone = emailOrPhone.trim().toLowerCase();
     const cleanCode = orderCode.trim();
 
-    let candidates: any[] = [];
+    let candidates: CheckoutOrder[] = [];
     const uuid = this.extractUuid(cleanCode);
     if (uuid) {
       const { data: order, error } = await this.client
@@ -795,7 +797,7 @@ export class OrdersService {
       return { success: false, reason: 'No Order ID found' };
     }
 
-    let order: any = null;
+    let order: CheckoutOrder | null = null;
     if (fullOrderId) {
       const { data, error } = await this.client
         .from('orders')

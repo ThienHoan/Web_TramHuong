@@ -2,6 +2,7 @@ export interface ProductVariant {
     id: string;
     sku: string;
     price: number | string;
+    original_price?: number | string | null;
     attributes: Record<string, string>;
     stock: number;
     name?: string;
@@ -20,6 +21,7 @@ export interface Product {
     id: string;
     slug: string;
     price: number;
+    original_price?: number | string | null;
     sale_price?: number;
     rating_average?: number;
     review_count?: number;
