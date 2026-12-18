@@ -117,8 +117,12 @@ export async function middleware(request: NextRequest) {
     }
 
     // Copy cookies from supabaseResponse (which has session updates/clearing) to the final response
+    const isProd = process.env.NODE_ENV === 'production';
     supabaseResponse.cookies.getAll().forEach(cookie => {
-        response.cookies.set(cookie.name, cookie.value, cookie);
+        response.cookies.set(cookie.name, cookie.value, {
+            ...cookie,
+            ...(isProd ? { secure: true } : {}),
+        });
     });
 
     return response;
