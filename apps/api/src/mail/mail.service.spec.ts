@@ -77,19 +77,18 @@ describe('transaction mail logging privacy', () => {
           items: [{ slug: 'incense', title: 'Nụ trầm' }],
         }),
       ).toBe(true);
-      expect(sendMail).toHaveBeenCalledWith(
-        expect.objectContaining({
-          template: './review-reminder',
-          context: expect.objectContaining({
-            items: [
-              {
-                title: 'Nụ trầm',
-                url: 'https://shop.example.org/vi/products/incense?review=1#reviews',
-              },
-            ],
-          }),
-        }),
-      );
+      expect(sendMail).toHaveBeenCalledTimes(1);
+      const sent = (sendMail.mock.calls as unknown[][])[0][0] as {
+        template: string;
+        context: { items: { title: string; url: string }[] };
+      };
+      expect(sent.template).toBe('./review-reminder');
+      expect(sent.context.items).toEqual([
+        {
+          title: 'Nụ trầm',
+          url: 'https://shop.example.org/vi/products/incense?review=1#reviews',
+        },
+      ]);
     });
     it.each([
       { to: 'invalid', items: [] },
