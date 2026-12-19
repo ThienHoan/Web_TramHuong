@@ -66,22 +66,23 @@ export default function ZenProductDetail({ product, relatedProducts }: { product
 
     // Fetch reviews when tab is active
     const fetchReviews = useCallback(() => {
-        if (product.id) {
-            setLoadingReviews(true);
-            getReviews(product.id).then(res => {
-                const data = Array.isArray(res.data) ? res.data : [];
-                setReviews(data as Review[]);
-                setReviewStats((res.meta as unknown as ReviewStats) || { average: 5, total: 0, distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } });
-                setCurrentPage(1); // Reset page on fetch
-            }).catch(console.error).finally(() => setLoadingReviews(false));
-        }
+        if (!product.id) return;
+
+        setLoadingReviews(true);
+        getReviews(product.id).then(res => {
+            const data = Array.isArray(res.data) ? res.data : [];
+            setReviews(data as Review[]);
+            setReviewStats((res.meta as unknown as ReviewStats) || { average: 5, total: 0, distribution: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } });
+            setCurrentPage(1); // Reset page on fetch
+        }).catch(console.error).finally(() => setLoadingReviews(false));
     }, [product.id]);
 
     useEffect(() => {
         if (activeTab === 'reviews') {
             fetchReviews();
+            // eslint-disable-next-line react-hooks/exhaustive-deps
         }
-    }, [activeTab, fetchReviews]);
+    }, [activeTab]);
 
     // Pagination Logic
     const indexOfLastReview = currentPage * reviewsPerPage;

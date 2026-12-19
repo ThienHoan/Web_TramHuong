@@ -14,6 +14,7 @@ export function DmcaBadge() {
         target="_blank"
         rel="noopener noreferrer"
       >
+        {/* eslint-disable-next-line @next/next/no-img-element -- DMCA badge requires direct external img */}
         <img
           src={`https://images.dmca.com/Badges/DMCA_logo-grn-btn150w.png?ID=${DMCA_ID}`}
           alt="DMCA.com Protection Status"

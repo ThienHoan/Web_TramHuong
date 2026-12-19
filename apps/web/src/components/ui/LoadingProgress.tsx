@@ -1,8 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import { usePathname, useSearchParams } from "next/navigation"
-import { useRouter } from "next/navigation"
+import { useEffect, useState, useRef } from "react"
+import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 // Loading Progress Bar
@@ -10,8 +9,7 @@ function LoadingProgress() {
   const [progress, setProgress] = useState(0)
   const [isAnimating, setIsAnimating] = useState(false)
   const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const router = useRouter()
+  const animationRef = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     // Reset progress on route change
@@ -19,44 +17,25 @@ function LoadingProgress() {
     setIsAnimating(true)
 
     // Animate progress on navigation
-    const animationId = requestAnimationFrame(function animate(time) {
+    const animate = () => {
       const step = 10
       const newProgress = progress + step
       if (newProgress < 90) {
         setProgress(newProgress)
-        requestAnimationFrame(animate)
+        animationRef.current = requestAnimationFrame(animate)
       } else {
         setIsAnimating(false)
       }
-    })
-
-    return () => cancelAnimationFrame(animationId)
-  }, [pathname, searchParams.toString()])
-
-  useEffect(() => {
-    // Reset when router is ready
-    const handleRouteChangeStart = () => {
-      setProgress(0)
-      setIsAnimating(true)
     }
 
-    const handleRouteChangeComplete = () => {
-      setProgress(100)
-      setTimeout(() => setProgress(0), 300)
-      setIsAnimating(false)
-    }
-
-    const handleRouteChangeError = () => {
-      setIsAnimating(false)
-    }
-
-    // Note: These events need to be handled in a useEffect
-    // For simplicity, we're using the navigation effects above
+    animationRef.current = requestAnimationFrame(animate)
 
     return () => {
-      // Cleanup would go here
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current)
+      }
     }
-  }, [])
+  }, [pathname, progress])
 
   return (
     <div className="fixed left-0 top-0 z-[100] h-1.5 w-full bg-transparent">

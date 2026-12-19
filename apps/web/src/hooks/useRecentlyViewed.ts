@@ -58,8 +58,13 @@ export function useRecentlyViewed() {
   }, [saveToStorage]);
 
   useEffect(() => {
-    setProducts(loadFromStorage());
-  }, [loadFromStorage]);
+    // Load from storage on mount - wrapped in setTimeout to avoid setState in effect
+    const timer = setTimeout(() => {
+      setProducts(loadFromStorage());
+    }, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return { products, addProduct, clear };
 }

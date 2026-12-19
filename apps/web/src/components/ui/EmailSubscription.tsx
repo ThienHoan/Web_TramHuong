@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Check, Mail, X } from "lucide-react"
+import { Link } from "@/i18n/routing"
 
 interface EmailSubscriptionProps {
   className?: string
@@ -46,7 +47,7 @@ export function EmailSubscription({ className }: EmailSubscriptionProps) {
         subscriptions.push({ email, subscribedAt: new Date().toISOString() })
         localStorage.setItem("emailSubscriptions", JSON.stringify(subscriptions))
       }
-    } catch (error) {
+    } catch {
       setStatus("error")
       setMessage("Có lỗi xảy ra. Vui lòng thử lại sau.")
     }
@@ -145,13 +146,13 @@ export function StickyCTABar() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <a
+          <Link
             href="/products"
             className="hidden sm:inline-flex items-center justify-center px-4 py-2 bg-white text-amber-700 font-medium rounded-md hover:bg-amber-50 transition-colors"
             style={{ backgroundColor: "#ffffff", color: "#92400e" }}
           >
             Mua ngay
-          </a>
+          </Link>
           <button
             onClick={() => setShowBar(false)}
             className="p-1 hover:bg-amber-800 rounded-md transition-colors"

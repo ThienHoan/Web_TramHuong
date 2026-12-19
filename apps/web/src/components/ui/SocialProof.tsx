@@ -2,8 +2,9 @@
 
 import { Star, Clock } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton, ProductCardSkeleton } from "@/components/ui/skeleton"
+import ProductImage from "@/components/ui/ProductImage"
 import { cn } from "@/lib/utils"
 import { Product } from "@/types/product"
 
@@ -42,7 +43,7 @@ function CustomerReview({ review }: { review: CustomerReview }) {
             </span>
           )}
         </div>
-        <p className="mb-4 text-sm text-muted-foreground italic">"{review.comment}"</p>
+        <p className="mb-4 text-sm text-muted-foreground italic">&ldquo;{review.comment}&rdquo;</p>
         <div className="flex items-center gap-3">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
             <span className="text-xs font-bold">{review.name.charAt(0)}</span>
@@ -180,10 +181,10 @@ function RecentlyViewed({ products, onClear, loading = false }: RecentlyViewedPr
           return (
             <Card key={product.id} className="overflow-hidden hover:shadow-md transition-shadow">
               <div className="aspect-square overflow-hidden bg-muted">
-                <img
-                  src={product.images?.[0] || "/placeholder.jpg"}
+                <ProductImage
+                  src={product.images?.[0]}
                   alt={productName}
-                  className="h-full w-full object-cover transition-transform hover:scale-105"
+                  className="transition-transform hover:scale-105"
                 />
               </div>
               <CardContent className="p-4">

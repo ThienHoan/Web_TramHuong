@@ -40,7 +40,7 @@ export default function TraditionalHome({
   posts?: BlogPost[];
 }) {
   const shoppingLinks = experienceShoppingLinks(categories);
-  const { products: recentlyViewed, addProduct, clear } = useRecentlyViewed();
+  const { products: recentlyViewed, clear } = useRecentlyViewed();
 
   return (
     <div className="atelier-page tp-home">
