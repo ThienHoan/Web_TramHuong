@@ -15,6 +15,13 @@ import dynamic from "next/dynamic";
 import { experienceShoppingLinks } from "@/lib/experience-shopping";
 import ShopDiscovery from "@/components/shop/ShopDiscovery";
 import LandingTextMotion from "./home/LandingTextMotion";
+import { TrustBadges } from "@/components/ui/TrustBadges";
+import { MobileQuickAccess } from "@/components/ui/MobileQuickAccess";
+import { LoadingProgress } from "@/components/ui/LoadingProgress";
+import { SkipNavigationLink } from "@/components/ui/SkipNavigationLink";
+import { SocialProof, RecentlyViewed } from "@/components/ui/SocialProof";
+import { EmailSubscription, StickyCTABar } from "@/components/ui/EmailSubscription";
+import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
 
 import type { Category, Product } from "@/types/product";
 import type { BlogPost } from "@/types/blog";
@@ -33,11 +40,25 @@ export default function TraditionalHome({
   posts?: BlogPost[];
 }) {
   const shoppingLinks = experienceShoppingLinks(categories);
+  const { products: recentlyViewed, addProduct, clear } = useRecentlyViewed();
+
   return (
     <div className="atelier-page tp-home">
+      {/* Accessibility: Skip navigation link */}
+      <SkipNavigationLink />
+
+      {/* Loading progress bar */}
+      <LoadingProgress />
+
       <LandingTextMotion />
       <TraditionalHeader />
-      <main>
+
+      {/* Sticky CTA Bar */}
+      <StickyCTABar />
+
+      {/* Main content */}
+      <main id="main-content">
+
         <HomeHero />
         <div className="tp-values">
           <div className="tp-container">
@@ -153,8 +174,40 @@ export default function TraditionalHome({
             </Link>
           </div>
         </section>
+
+        {/* Recently Viewed Products */}
+        <section className="py-16" aria-label="Sản phẩm đã xem">
+          <div className="tp-container">
+            <RecentlyViewed products={recentlyViewed} onClear={clear} />
+          </div>
+        </section>
+
+        {/* Social Proof / Customer Reviews */}
+        <section className="py-16 bg-muted/30" aria-label="Đánh giá khách hàng">
+          <div className="tp-container">
+            <SocialProof reviews={[]} />
+          </div>
+        </section>
+
+        {/* Email Subscription */}
+        <section className="py-16" aria-label="Đăng ký nhận tin">
+          <div className="tp-container">
+            <EmailSubscription />
+          </div>
+        </section>
+
+        {/* Trust badges section */}
+        <section className="py-10 bg-trad-bg-warm/60 border-t border-trad-border-warm" aria-label="Cam kết chất lượng">
+          <div className="tp-container">
+            <TrustBadges showAll={false} />
+          </div>
+        </section>
+
       </main>
       <TraditionalFooter />
+
+      {/* Mobile quick access bar */}
+      <MobileQuickAccess />
     </div>
   );
 }

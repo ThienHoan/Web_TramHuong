@@ -6,6 +6,7 @@ import { linkableCategories } from '@/lib/stocked-categories';
 import { SHOP_CONTACT } from '@/lib/legal';
 import { CONTACT_CHANNELS } from '@/lib/contact-channels';
 import { useState, useEffect } from "react";
+import { useSeasonalTheme } from "@/hooks/useSeasonalTheme";
 
 import { Link, useRouter, usePathname } from "@/i18n/routing";
 import { BrandLockup } from "@/components/brand/BrandIdentity";
@@ -30,6 +31,7 @@ export default function TraditionalHeader() {
   // const t = useTranslations('HomePage');
   const { items: wishlistItems } = useWishlist();
   const { user, profile, role, signOut } = useAuth();
+  const { name: seasonalTheme } = useSeasonalTheme();
   const [scrolled, setScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);

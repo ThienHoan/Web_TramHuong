@@ -26,6 +26,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import { LocalFunnelAuth } from '@/components/analytics/LocalFunnelAuth';
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { AnalyticsConsent } from '@/components/analytics/AnalyticsConsent';
+import { SeasonalThemeDecorator } from '@/components/ui/SeasonalThemeDecorator';
 
 const beVietnamPro = Be_Vietnam_Pro({
   preload: false,
@@ -192,6 +193,7 @@ export default async function RootLayout({
                 <NetworkStatusProvider>
                   <ErrorBoundary>
                     <MotionProvider>
+                    <SeasonalThemeDecorator />
                     <JsonLd />
                     {locale !== 'vi' ? <ZenHeader locale={locale} /> : null}
                     {children}

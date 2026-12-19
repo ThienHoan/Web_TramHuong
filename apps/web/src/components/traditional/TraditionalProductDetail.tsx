@@ -24,6 +24,7 @@ import { getReviews } from '@/lib/api-client';
 import { firstAvailableVariant, formatVnd, productStock, specifications, variantKey } from '@/lib/commerce';
 import { SHOP_CONTACT } from '@/lib/legal';
 import { CONTACT_CHANNELS } from '@/lib/contact-channels';
+import { useRecentlyViewed } from '@/hooks/useRecentlyViewed';
 
 const ZALO_URL = CONTACT_CHANNELS.find(channel => channel.label === 'Zalo')?.href;
 import { takeSentence, USAGE_GUIDES } from '@/lib/product-story';
@@ -38,6 +39,7 @@ export default function TraditionalProductDetail({product,relatedProducts=[],ini
   const router=useRouter();
   const {addItem,items}=useCart();
   const {items:wishlistItems,toggle:toggleWishlist}=useWishlist();
+  const { addProduct } = useRecentlyViewed();
   const [selectedImage,setSelectedImage]=useState(product.images?.[0] || '/placeholder.png');
   const [zoomOpen,setZoomOpen]=useState(false);
   const [quantity,setQuantity]=useState(1);
@@ -66,6 +68,10 @@ export default function TraditionalProductDetail({product,relatedProducts=[],ini
   const intro=shortDescription || firstSentence;
   const [storyLead,storyBody]=shortDescription?[firstSentence,afterFirst]:takeSentence(afterFirst);
   useAnalyticsView('view_item',{items:[{item_id:product.id,price:finalPrice,quantity:1,...(variant?{item_variant:`variant_${selectedVariantIndex}`}:{})}]});
+  // Track product view in recently viewed
+  useEffect(() => {
+    addProduct(product);
+  }, [product, addProduct]);
   useEffect(()=>{
     let frame=0;
     const schedule=()=>{

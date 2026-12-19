@@ -6,6 +6,7 @@ import { Link } from '@/i18n/routing';
 import { SHOP_CONTACT } from '@/lib/legal';
 import { LegalLinks } from "@/components/legal/LegalLinks";
 import { SellerInfo } from "@/components/legal/SellerInfo";
+import { DmcaBadge } from "@/components/legal/DmcaBadge";
 
 export default function ZenFooter() {
     return (
@@ -49,7 +50,8 @@ export default function ZenFooter() {
                 <SellerInfo />
                 <div className="border-t border-zen-200/50 dark:border-zinc-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs uppercase tracking-widest text-gray-400 font-light font-display">
                     <p>© {new Date().getFullYear()} Thiên Phúc · Vietnamese Agarwood.</p>
-                    <div className="flex space-x-8 mt-4 md:mt-0">
+                    <div className="flex items-center space-x-6 mt-4 md:mt-0">
+                        <DmcaBadge />
                         <a href={SHOP_CONTACT.facebookUrl} className="hover:text-zen-secondary transition-colors">Facebook</a>
                     </div>
                 </div>

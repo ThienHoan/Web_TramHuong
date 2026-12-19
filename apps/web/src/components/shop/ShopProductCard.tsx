@@ -10,6 +10,7 @@ import { useLocale } from 'next-intl';
 import type { Product } from '@/types/product';
 import { formatVnd, priceRange, productStock } from '@/lib/commerce';
 import { useProductCardAnalytics } from '@/components/analytics/useProductCardAnalytics';
+import { useRecentlyViewed } from '@/hooks/useRecentlyViewed';
 
 const MAX_PHOTOS = 5;
 
@@ -98,7 +99,14 @@ export default function ShopProductCard({product,wide=false,eager=false}: {produ
   const range = priceRange(product);
   const available = product.variants?.length ? product.variants.some(v => productStock(product,v)>0) : productStock(product)>0;
   const {attachProductLink,selectProduct} = useProductCardAnalytics(product.id,range.min);
+  const { addProduct } = useRecentlyViewed();
   const photos = product.images?.length ? product.images.slice(0,MAX_PHOTOS) : ['/placeholder.png'];
+
+  // Track product view when card is displayed
+  useEffect(() => {
+    addProduct(product);
+  }, [product, addProduct]);
+
   return <article className="shop-product-card">
     <div className="shop-product-photo-wrap"><CardPhotos images={photos} title={title} href={`/products/${product.slug}`} en={en} linkRef={attachProductLink} onSelect={selectProduct} wide={wide} eager={eager}>
       {!available && <span className="shop-product-stock">{en?'Currently unavailable':'Tạm hết hàng'}</span>}

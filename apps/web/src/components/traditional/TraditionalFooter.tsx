@@ -7,6 +7,7 @@ import { BrandLockup, BRAND } from "@/components/brand/BrandIdentity";
 import { SHOP_CONTACT } from '@/lib/legal';
 import { LegalLinks } from "@/components/legal/LegalLinks";
 import { SellerInfo } from "@/components/legal/SellerInfo";
+import { DmcaBadge } from "@/components/legal/DmcaBadge";
 
 export default function TraditionalFooter() {
   return (
@@ -92,11 +93,14 @@ export default function TraditionalFooter() {
             NẾP AN YÊN.
           </span>
         </div>
-        <div className="atelier-footer-bottom">
+        <div className="atelier-footer-bottom items-center">
           <span>
             © {new Date().getFullYear()} THIÊN PHÚC · TRẦM HƯƠNG VIỆT
           </span>
-          <span>HUẾ, VIỆT NAM</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <DmcaBadge />
+            <span>HUẾ, VIỆT NAM</span>
+          </div>
         </div>
       </div>
     </footer>
