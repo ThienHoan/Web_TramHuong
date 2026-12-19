@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import { useSeasonalTheme, type SeasonalTheme } from "@/hooks/useSeasonalTheme"
 
@@ -35,16 +36,14 @@ function ParticleGlyph({ theme, size }: { theme: SeasonalTheme; size: number }) 
 
   if (theme === "christmas") {
     return (
-      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"
-          stroke="#284636"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeOpacity="0.72"
-        />
-        <circle cx="12" cy="12" r="2.3" fill="#c49e5d" fillOpacity="0.85" />
-      </svg>
+      <Image
+        src="/icons8-snow-48.png"
+        alt=""
+        width={size}
+        height={size}
+        aria-hidden="true"
+        style={{ width: size, height: size }}
+      />
     )
   }
 
