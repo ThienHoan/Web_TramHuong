@@ -9,6 +9,7 @@ import { ISendMailOptions } from '@nestjs-modules/mailer';
 import { EMAIL_PROVIDER, type EmailProvider } from './email-provider';
 import { NotificationDeliveryService } from './notification-delivery.service';
 import type { NotificationEvent } from './notification.repository';
+import { getSeasonalMailTheme } from './seasonal-mail';
 
 interface IOrderForMail {
   user_id?: string | null;
@@ -117,7 +118,7 @@ export class MailService {
       subject:
         'Chia sẻ cảm nhận về đơn hàng Thiên Phúc / Share your experience',
       template: './review-reminder',
-      context: { items },
+      context: { items, theme: getSeasonalMailTheme() },
     });
   }
 
@@ -154,6 +155,7 @@ export class MailService {
                 : '',
           })),
           shipping: order.shipping_info,
+          theme: getSeasonalMailTheme(),
         },
       },
       { id: order.id, event: 'order_confirmation' },
@@ -179,6 +181,7 @@ export class MailService {
         date: new Date().toLocaleString('vi-VN', {
           timeZone: 'Asia/Ho_Chi_Minh',
         }),
+        theme: getSeasonalMailTheme(),
       },
     });
   }
@@ -211,6 +214,7 @@ export class MailService {
         received: this.formatPrice(alert.received),
         transaction: alert.transactionCode,
         reason: alert.reason,
+        theme: getSeasonalMailTheme(),
       },
     });
   }
@@ -227,6 +231,7 @@ export class MailService {
         context: {
           id: order.id,
           total: this.formatPrice(order.total),
+          theme: getSeasonalMailTheme(),
         },
       },
       { id: order.id, event: 'payment_success' },
@@ -265,6 +270,7 @@ export class MailService {
           id: order.id,
           status: order.status,
           items: order.items,
+          theme: getSeasonalMailTheme(),
         },
       },
       { id: order.id, event: 'order_status' },

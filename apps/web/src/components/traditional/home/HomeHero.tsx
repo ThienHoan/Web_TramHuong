@@ -14,9 +14,18 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { BrandSeal } from "@/components/brand/BrandIdentity";
 import { IncenseBurnerIcon } from "@/components/icons/BrandIcons";
 import { Link } from "@/i18n/routing";
+import { useSeasonalTheme } from "@/hooks/useSeasonalTheme";
+
+const SEASONAL_HERO_PHOTOS: Record<string, string> = {
+  tet: "/photos/hero-tet.jpg",
+  christmas: "/photos/hero-christmas.jpg",
+  "mid-autumn": "/photos/hero-mid-autumn.jpg",
+};
 
 export default function HomeHero({ locale = "vi" }: { locale?: "vi" | "en" }) {
   const en = locale === "en";
+  const seasonalTheme = useSeasonalTheme();
+  const heroSrc = SEASONAL_HERO_PHOTOS[seasonalTheme.name] || "/photos/hero.webp";
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -119,7 +128,7 @@ export default function HomeHero({ locale = "vi" }: { locale?: "vi" | "en" }) {
             }}
           >
             <Image
-              src="/photos/hero.webp"
+              src={heroSrc}
               alt={
                 en
                   ? "Thien Phuc incense cone tins on a wooden tray"

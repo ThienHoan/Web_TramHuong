@@ -1,9 +1,18 @@
-<h1>Tiền đã về nhưng đơn chưa được xác nhận</h1>
-<p>SePay báo có tiền chuyển vào cho đơn này, nhưng hệ thống không tự xác nhận được.</p>
-<p><strong>Lý do:</strong> {{reason}}</p>
-<p><strong>Mã đơn:</strong> {{id}}</p>
-<p><strong>Trạng thái đơn:</strong> {{status}}</p>
-<p><strong>Tổng đơn:</strong> {{total}}</p>
-<p><strong>Số tiền đã nhận:</strong> {{received}}</p>
-<p><strong>Mã giao dịch SePay:</strong> {{transaction}}</p>
-<p>Hãy đối chiếu giao dịch trên my.sepay.vn, rồi liên hệ khách để hoàn tiền hoặc tạo lại đơn.</p>
+<div style="margin:0;padding:24px 16px;background-color:{{theme.bgColor}};font-family:Arial,Helvetica,sans-serif;color:#302e28;">
+  <div style="max-width:600px;margin:0 auto;background-color:#fffdf8;border:1px solid {{theme.borderColor}};border-radius:8px;overflow:hidden;">
+    <div style="background-color:#8f281e;padding:18px 24px;color:#fffdf8;">
+      <p style="margin:0 0 4px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:{{theme.accentColor}};">{{theme.badgeLabel}}</p>
+      <h1 style="margin:0;font-size:20px;font-weight:600;">Tiền đã về nhưng đơn chưa được xác nhận</h1>
+    </div>
+    <div style="padding:24px;font-size:14px;line-height:1.6;">
+      <p style="margin:0 0 14px;">SePay báo có tiền chuyển vào cho đơn này, nhưng hệ thống không tự xác nhận được.</p>
+      <p style="margin:0 0 8px;"><strong>Lý do:</strong> {{reason}}</p>
+      <p style="margin:0 0 8px;"><strong>Mã đơn:</strong> {{id}}</p>
+      <p style="margin:0 0 8px;"><strong>Trạng thái đơn:</strong> {{status}}</p>
+      <p style="margin:0 0 8px;"><strong>Tổng đơn:</strong> {{total}}</p>
+      <p style="margin:0 0 8px;"><strong>Số tiền đã nhận:</strong> {{received}}</p>
+      <p style="margin:0 0 14px;"><strong>Mã giao dịch SePay:</strong> {{transaction}}</p>
+      <p style="margin:0;color:#756c5e;">Hãy đối chiếu giao dịch trên my.sepay.vn, rồi liên hệ khách để hoàn tiền hoặc tạo lại đơn.</p>
+    </div>
+  </div>
+</div>

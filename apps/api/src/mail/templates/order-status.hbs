@@ -1,10 +1,20 @@
-<h1>Order Update</h1>
-<p>Your order <strong>#{{id}}</strong> is now <strong>{{status}}</strong>.</p>
-
-{{#if (eq status "SHIPPED")}}
-<p>Your package is on its way!</p>
-{{/if}}
-
-{{#if (eq status "COMPLETED")}}
-<p>Thank you for shopping with us. We hope you enjoy your product!</p>
-{{/if}}
+<div style="margin:0;padding:24px 16px;background-color:{{theme.bgColor}};font-family:Arial,Helvetica,sans-serif;color:#302e28;">
+  <div style="max-width:600px;margin:0 auto;background-color:#fffdf8;border:1px solid {{theme.borderColor}};border-radius:8px;overflow:hidden;">
+    <div style="background-color:{{theme.primaryColor}};padding:22px 24px;color:#fffdf8;">
+      <p style="margin:0 0 6px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:{{theme.accentColor}};">{{theme.badgeLabel}}</p>
+      <h1 style="margin:0;font-size:22px;font-weight:600;">Cập nhật đơn hàng / Order Update</h1>
+    </div>
+    <div style="padding:24px;font-size:14px;line-height:1.6;">
+      <p style="margin:0 0 16px;padding:12px 14px;background-color:{{theme.bgColor}};border-left:3px solid {{theme.accentColor}};font-size:13px;">
+        {{theme.greeting}}
+      </p>
+      <p style="margin:0 0 12px;">Đơn hàng <strong>#{{id}}</strong> hiện đang ở trạng thái: <strong style="color:{{theme.primaryColor}};">{{status}}</strong>.</p>
+      {{#if (eq status "SHIPPED")}}
+      <p style="margin:0;">Đơn hàng đang trên đường giao đến bạn! / Your package is on its way!</p>
+      {{/if}}
+      {{#if (eq status "COMPLETED")}}
+      <p style="margin:0;">Cảm ơn bạn đã mua sắm cùng Thiên Phúc. Chúc bạn luôn an yên! / Thank you for shopping with us.</p>
+      {{/if}}
+    </div>
+  </div>
+</div>

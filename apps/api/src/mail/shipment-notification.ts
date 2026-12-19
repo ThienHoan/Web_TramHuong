@@ -1,6 +1,7 @@
 import Handlebars from 'handlebars';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { getSeasonalMailTheme } from './seasonal-mail';
 
 const LABELS = {
   SHIPMENT_CREATED: ['Đã tạo vận đơn', 'Shipment created'],
@@ -62,5 +63,6 @@ export function renderShipmentNotification(mail: ShipmentNotificationMail) {
     ...mail.context,
     statusVi: LABELS[mail.context.status][0],
     statusEn: LABELS[mail.context.status][1],
+    theme: getSeasonalMailTheme(),
   });
 }

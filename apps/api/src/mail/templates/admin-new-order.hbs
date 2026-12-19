@@ -1,13 +1,22 @@
-<h1>Có đơn hàng mới</h1>
-<p><strong>Thời gian:</strong> {{date}}</p>
-<p><strong>Mã đơn:</strong> {{id}}</p>
-<p><strong>Khách hàng:</strong> {{shipping.name}} ({{shipping.phone}})</p>
-<p><strong>Thanh toán:</strong> {{payment}}</p>
-<p><strong>Tổng tiền:</strong> {{total}}</p>
+<div style="margin:0;padding:24px 16px;background-color:{{theme.bgColor}};font-family:Arial,Helvetica,sans-serif;color:#302e28;">
+  <div style="max-width:600px;margin:0 auto;background-color:#fffdf8;border:1px solid {{theme.borderColor}};border-radius:8px;overflow:hidden;">
+    <div style="background-color:{{theme.primaryColor}};padding:18px 24px;color:#fffdf8;">
+      <p style="margin:0 0 4px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:{{theme.accentColor}};">{{theme.badgeLabel}}</p>
+      <h1 style="margin:0;font-size:20px;font-weight:600;">Có đơn hàng mới</h1>
+    </div>
+    <div style="padding:24px;font-size:14px;line-height:1.6;">
+      <p style="margin:0 0 8px;"><strong>Thời gian:</strong> {{date}}</p>
+      <p style="margin:0 0 8px;"><strong>Mã đơn:</strong> {{id}}</p>
+      <p style="margin:0 0 8px;"><strong>Khách hàng:</strong> {{shipping.name}} ({{shipping.phone}})</p>
+      <p style="margin:0 0 8px;"><strong>Thanh toán:</strong> {{payment}}</p>
+      <p style="margin:0 0 16px;"><strong>Tổng tiền:</strong> <strong style="color:{{theme.primaryColor}};">{{total}}</strong></p>
 
-<h3>Sản phẩm:</h3>
-<ul>
-    {{#each items}}
-    <li>{{this.title}}{{#if this.variant_name}} ({{this.variant_name}}){{/if}} x {{this.quantity}}</li>
-    {{/each}}
-</ul>
+      <h3 style="margin:16px 0 8px;font-size:14px;color:{{theme.primaryColor}};">Sản phẩm:</h3>
+      <ul style="margin:0;padding-left:18px;">
+        {{#each items}}
+        <li>{{this.title}}{{#if this.variant_name}} ({{this.variant_name}}){{/if}} x {{this.quantity}}</li>
+        {{/each}}
+      </ul>
+    </div>
+  </div>
+</div>

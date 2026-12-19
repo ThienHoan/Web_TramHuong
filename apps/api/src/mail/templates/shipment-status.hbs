@@ -1,4 +1,16 @@
-<h1>Trầm Hương · Thông tin giao hàng / Shipment update</h1>
-<p>Đơn hàng / Order: <strong>#{{id}}</strong></p>
-<p>Mã vận đơn / Tracking code: <strong>{{trackingCode}}</strong></p>
-<p>Trạng thái / Status: <strong>{{statusVi}} / {{statusEn}}</strong></p>
+<div style="margin:0;padding:24px 16px;background-color:{{theme.bgColor}};font-family:Arial,Helvetica,sans-serif;color:#302e28;">
+  <div style="max-width:600px;margin:0 auto;background-color:#fffdf8;border:1px solid {{theme.borderColor}};border-radius:8px;overflow:hidden;">
+    <div style="background-color:{{theme.primaryColor}};padding:22px 24px;color:#fffdf8;">
+      <p style="margin:0 0 6px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:{{theme.accentColor}};">{{theme.badgeLabel}}</p>
+      <h1 style="margin:0;font-size:22px;font-weight:600;">Thông tin giao hàng / Shipment update</h1>
+    </div>
+    <div style="padding:24px;font-size:14px;line-height:1.6;">
+      <p style="margin:0 0 16px;padding:12px 14px;background-color:{{theme.bgColor}};border-left:3px solid {{theme.accentColor}};font-size:13px;">
+        {{theme.greeting}}
+      </p>
+      <p style="margin:0 0 8px;">Đơn hàng / Order: <strong>#{{id}}</strong></p>
+      <p style="margin:0 0 8px;">Mã vận đơn / Tracking code: <strong style="color:{{theme.primaryColor}};">{{trackingCode}}</strong></p>
+      <p style="margin:0;">Trạng thái / Status: <strong>{{statusVi}} / {{statusEn}}</strong></p>
+    </div>
+  </div>
+</div>

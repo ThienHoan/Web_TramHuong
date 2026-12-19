@@ -18,6 +18,8 @@ const ZALO_URL = CONTACT_CHANNELS.find((channel) => channel.label === 'Zalo')?.h
 import { useBilingual } from '@/hooks/useBilingual';
 import { useCurrency } from '@/hooks/useCurrency';
 import { formatOrderCode } from '@/lib/commerce';
+import { useSeasonalTheme } from '@/hooks/useSeasonalTheme';
+import { OrderCelebration, OrderSuccessSeal } from '@/components/checkout/OrderCelebration';
 
 type LineItem = { title: string; image?: string; quantity: number; price: number | string; variant_name?: string | null };
 type PlacedOrder = {
@@ -29,7 +31,8 @@ type PlacedOrder = {
 };
 
 export default function CheckoutSuccessPage() {
-    const { t } = useBilingual();
+    const { en, t } = useBilingual();
+    const seasonalTheme = useSeasonalTheme();
     const { formatPrice } = useCurrency();
     const searchParams = useSearchParams();
     const router = useRouter();
@@ -66,14 +69,21 @@ export default function CheckoutSuccessPage() {
 
     return (
         <div className="atelier-page flex min-h-screen flex-col bg-trad-bg-light font-display">
+            <OrderCelebration />
             <PurchaseCapture orderId={orderId} />
             <ShopHeader />
             <main className="shop-page">
                 <div className="shop-panel flex flex-col gap-6">
                     <div className="text-center">
-                        <CircleCheck size={40} strokeWidth={1.4} className="mx-auto mb-4 text-trad-primary" aria-hidden="true" />
+                        <OrderSuccessSeal />
                         <h1 className="shop-title">{t('Đặt hàng thành công', 'Thank you for your order')}</h1>
                         <p className="shop-lede">{t('Thiên Phúc đã nhận đơn và sẽ liên hệ khi đơn được gửi đi.', 'Thiên Phúc has received your order and will let you know when it ships.')}</p>
+                        {seasonalTheme.name !== 'default' && (
+                            <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-trad-border-warm bg-trad-bg-warm px-4 py-1.5 text-xs font-medium text-trad-primary">
+                                <span aria-hidden="true">✦</span>
+                                <span>{seasonalTheme.label[en ? 'en' : 'vi']} · {seasonalTheme.bannerText[en ? 'en' : 'vi']}</span>
+                            </p>
+                        )}
                     </div>
 
                     <section className="shop-card">

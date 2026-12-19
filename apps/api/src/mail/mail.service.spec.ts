@@ -80,14 +80,14 @@ describe('transaction mail logging privacy', () => {
       expect(sendMail).toHaveBeenCalledWith(
         expect.objectContaining({
           template: './review-reminder',
-          context: {
+          context: expect.objectContaining({
             items: [
               {
                 title: 'Nụ trầm',
                 url: 'https://shop.example.org/vi/products/incense?review=1#reviews',
               },
             ],
-          },
+          }),
         }),
       );
     });

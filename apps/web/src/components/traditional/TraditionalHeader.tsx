@@ -31,7 +31,7 @@ export default function TraditionalHeader() {
   // const t = useTranslations('HomePage');
   const { items: wishlistItems } = useWishlist();
   const { user, profile, role, signOut } = useAuth();
-  const { name: seasonalTheme } = useSeasonalTheme();
+  const seasonalTheme = useSeasonalTheme();
   const [scrolled, setScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -81,7 +81,18 @@ export default function TraditionalHeader() {
         />
         <div className="max-w-10xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="tp-header-inner flex items-center justify-between h-16 md:h-20">
-            <Link href="/" className="atelier-brand" aria-label="Thiên Phúc — Trang chủ"><BrandLockup /></Link>
+            <div className="flex items-center gap-3">
+              <Link href="/" className="atelier-brand" aria-label="Thiên Phúc — Trang chủ"><BrandLockup /></Link>
+              {seasonalTheme.name !== "default" && (
+                <Link
+                  href="/products"
+                  className="hidden xl:inline-flex items-center gap-1.5 rounded-full border border-trad-border-warm bg-trad-bg-warm/90 px-2.5 py-1 text-[11px] font-medium text-trad-primary hover:border-trad-primary transition-colors"
+                >
+                  <span aria-hidden="true">✦</span>
+                  <span>{seasonalTheme.label[locale === "en" ? "en" : "vi"]}</span>
+                </Link>
+              )}
+            </div>
 
             {/* Desktop Nav */}
             <nav className="tp-desktop-nav items-center gap-5">
