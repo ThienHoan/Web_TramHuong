@@ -1,11 +1,29 @@
 import createNextIntlPlugin from 'next-intl/plugin';
 import { withSentryConfig } from '@sentry/nextjs/config';
+import withBundleAnalyzer from '@next/bundle-analyzer';
 
 const withNextIntl = createNextIntlPlugin();
 
+const bundleAnalyzer = withBundleAnalyzer({
+    enabled: process.env.ANALYZE === 'true',
+});
+
 const nextConfig: import('next').NextConfig = {
     output: 'standalone',
-    experimental: { proxyClientMaxBodySize: '32mb', proxyTimeout: 120000 },
+    experimental: {
+        proxyClientMaxBodySize: '32mb',
+        proxyTimeout: 120000,
+        // Optimize package imports to reduce bundle size
+        optimizePackageImports: [
+            'lucide-react',
+            'recharts',
+            'framer-motion',
+            '@radix-ui/react-avatar',
+            '@radix-ui/react-dialog',
+            '@radix-ui/react-dropdown-menu',
+            '@radix-ui/react-select',
+        ],
+    },
     images: {
         remotePatterns: [
             {
@@ -87,10 +105,12 @@ const nextConfig: import('next').NextConfig = {
 
 // Source maps are uploaded only when SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT
 // are set at build time; otherwise the build behaves as before.
-export default withSentryConfig(withNextIntl(nextConfig), {
-    org: process.env.SENTRY_ORG,
-    project: process.env.SENTRY_PROJECT,
-    authToken: process.env.SENTRY_AUTH_TOKEN,
-    silent: !process.env.CI,
-    telemetry: false,
-});
+export default bundleAnalyzer(
+    withSentryConfig(withNextIntl(nextConfig), {
+        org: process.env.SENTRY_ORG,
+        project: process.env.SENTRY_PROJECT,
+        authToken: process.env.SENTRY_AUTH_TOKEN,
+        silent: !process.env.CI,
+        telemetry: false,
+    })
+);

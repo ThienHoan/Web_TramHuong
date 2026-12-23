@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import ExperienceLab from "@/components/experience-lab/ExperienceLab";
 import type { PreviewMode } from "@/components/experience-lab/types";
+import { ExperienceLabLoader } from "@/components/experience-lab/ExperienceLabLoader";
 
 export const metadata: Metadata = {
   title: "Ba trải nghiệm 3D | Thiên Phúc",
@@ -15,5 +15,5 @@ export default async function Page({
   const { mau } = await searchParams;
   const initialMode: PreviewMode =
     mau === "ritual" || mau === "gallery" ? mau : "bracelet";
-  return <ExperienceLab initialMode={initialMode} />;
+  return <ExperienceLabLoader initialMode={initialMode} />;
 }
