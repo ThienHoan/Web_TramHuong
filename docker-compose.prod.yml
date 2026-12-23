@@ -28,7 +28,9 @@ services:
       - tramhuong-network
 
   api:
-    image: ghcr.io/${OWNER:?set OWNER}/tramhuong-api:${TAG:-latest}
+    # API_TAG allows using rust-enabled or standard image
+    # Set API_TAG=rust-latest in deploy.env to use Rust-optimized version
+    image: ghcr.io/${OWNER:?set OWNER}/tramhuong-api:${API_TAG:-${TAG:-latest}}
     restart: unless-stopped
     # Not published on the host: only Caddy reaches it on the internal network.
     expose:
@@ -37,6 +39,10 @@ services:
       - .env
     environment:
       PORT: "4000"
+      # Rust feature flags (can be overridden in .env)
+      USE_RUST_IMAGE: "${USE_RUST_IMAGE:-true}"
+      USE_RUST_EXCEL: "${USE_RUST_EXCEL:-true}"
+      USE_RUST_TEXT: "${USE_RUST_TEXT:-false}"
     logging: *logging
     networks:
       - tramhuong-network

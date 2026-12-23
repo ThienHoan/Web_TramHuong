@@ -405,6 +405,12 @@ importers:
         specifier: ^2.18.4
         version: 2.18.4
 
+  rust-modules/text-utils:
+    devDependencies:
+      '@napi-rs/cli':
+        specifier: ^2.18.0
+        version: 2.18.4
+
 packages:
 
   2g@1.0.1:

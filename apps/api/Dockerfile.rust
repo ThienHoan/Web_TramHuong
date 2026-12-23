@@ -1,0 +1,124 @@
+# ====================
+# Rust Build Stage
+# ====================
+FROM rust:1.83-bullseye AS rust-builder
+
+WORKDIR /app
+
+# Copy only Rust workspace files for caching
+COPY rust-modules/Cargo.toml rust-modules/Cargo.lock ./rust-modules/
+COPY rust-modules/image-processor ./rust-modules/image-processor
+COPY rust-modules/excel-processor ./rust-modules/excel-processor
+
+# Build Rust modules in release mode
+WORKDIR /app/rust-modules
+RUN cargo build --release
+
+# ====================
+# Node.js Build Stage
+# ====================
+FROM node:22-bullseye AS builder
+
+# Install minimal system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libc6 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Pinned pnpm: the lockfile is format 9.0. Never "latest" (a new major can break builds).
+RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
+
+# Copy workspace package files
+COPY package.json pnpm-lock.yaml ./
+COPY apps/api/package.json ./apps/api/
+
+# Install all dependencies (including dev dependencies for build)
+RUN pnpm install --frozen-lockfile
+
+# Copy Rust compiled .node binaries from rust-builder stage
+COPY --from=rust-builder /app/rust-modules/image-processor/target/release/*.node \
+    ./rust-modules/image-processor/
+COPY --from=rust-builder /app/rust-modules/excel-processor/target/release/*.node \
+    ./rust-modules/excel-processor/
+
+# Copy Rust module metadata (package.json, index.js, type definitions)
+COPY rust-modules/image-processor/package.json \
+    rust-modules/image-processor/index.js \
+    rust-modules/image-processor/index.d.ts \
+    ./rust-modules/image-processor/
+COPY rust-modules/excel-processor/package.json \
+    rust-modules/excel-processor/index.js \
+    rust-modules/excel-processor/index.d.ts \
+    ./rust-modules/excel-processor/
+
+# Copy application source
+COPY apps/api ./apps/api
+COPY tsconfig.json ./
+
+# Build NestJS application
+WORKDIR /app/apps/api
+RUN pnpm build
+
+# ====================
+# Production Stage
+# ====================
+# Keep sharp at 0.34.x: from 0.35 its Alpine x64 binary refuses CPUs without
+# x86-64-v2, and the production VPS is one of them (the API crashes at startup).
+# Using bullseye-slim instead of alpine to support Rust native modules.
+FROM node:22-bullseye-slim AS runner
+
+WORKDIR /app
+
+# Install runtime dependencies for Rust modules
+# libc6: Standard C library required by Rust binaries
+# libgcc-s1: GCC support library required by Rust binaries
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libc6 \
+    libgcc-s1 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV NODE_ENV=production
+
+RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
+
+# Copy workspace package files
+COPY package.json pnpm-lock.yaml ./
+COPY apps/api/package.json ./apps/api/
+
+# Install production dependencies only
+WORKDIR /app/apps/api
+RUN pnpm install --prod --frozen-lockfile && pnpm store prune
+
+WORKDIR /app
+
+# Copy built application from builder stage
+COPY --from=builder /app/apps/api/dist ./dist
+
+# Copy Rust modules (.node binaries + metadata)
+# image-processor module
+COPY --from=rust-builder /app/rust-modules/image-processor/target/release/*.node \
+    ./rust-modules/image-processor/
+COPY --from=builder /app/rust-modules/image-processor/package.json \
+    ./rust-modules/image-processor/
+COPY --from=builder /app/rust-modules/image-processor/index.js \
+    ./rust-modules/image-processor/
+
+# excel-processor module
+COPY --from=rust-builder /app/rust-modules/excel-processor/target/release/*.node \
+    ./rust-modules/excel-processor/
+COPY --from=builder /app/rust-modules/excel-processor/package.json \
+    ./rust-modules/excel-processor/
+COPY --from=builder /app/rust-modules/excel-processor/index.js \
+    ./rust-modules/excel-processor/
+
+# Do not run the API as root.
+USER node
+
+EXPOSE 4000
+
+# Health check to ensure API is responsive
+HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
+    CMD node -e "require('http').get('http://localhost:4000/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"
+
+CMD ["node", "dist/main"]
