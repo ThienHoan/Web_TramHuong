@@ -207,7 +207,9 @@ export async function runBenchmark(): Promise<void> {
   });
 
   console.log('─'.repeat(70));
-  console.log('\nNote: Enable Rust with USE_RUST_EXCEL=true environment variable');
+  console.log(
+    '\nNote: Enable Rust with USE_RUST_EXCEL=true environment variable',
+  );
   console.log('');
 }
 

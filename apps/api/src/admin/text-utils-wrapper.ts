@@ -8,7 +8,8 @@
 // Feature flag
 const USE_RUST = process.env.USE_RUST_TEXT === 'true';
 
-let rustModule: typeof import('../../../../rust-modules/text-utils/index.js') | null = null;
+let rustModule:
+  typeof import('../../../../rust-modules/text-utils/index.js') | null = null;
 
 // Try to load Rust module
 if (USE_RUST) {
@@ -17,7 +18,10 @@ if (USE_RUST) {
     rustModule = require('../../../../rust-modules/text-utils/index.js');
     console.log('[TextUtils] Using Rust implementation');
   } catch (error) {
-    console.warn('[TextUtils] Failed to load Rust module, falling back to JavaScript:', error);
+    console.warn(
+      '[TextUtils] Failed to load Rust module, falling back to JavaScript:',
+      error,
+    );
   }
 }
 
@@ -124,4 +128,4 @@ export function fileKeyBatch(texts: string[]): string[] {
 }
 
 // Re-export types for compatibility
-export type { };
+export type {};

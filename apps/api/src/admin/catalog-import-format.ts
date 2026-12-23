@@ -233,7 +233,10 @@ export async function parseCatalogWorkbook(
     try {
       return await parseCatalogWorkbookRust(buffer, resource);
     } catch (error) {
-      console.warn('[Catalog] Rust parser failed, falling back to ExcelJS:', error);
+      console.warn(
+        '[Catalog] Rust parser failed, falling back to ExcelJS:',
+        error,
+      );
       // Fall through to ExcelJS
     }
   }
@@ -350,7 +353,7 @@ async function parseCatalogWorkbookRust(
   }
 
   // Parse header row
-  const headerRow = worksheet.rows.find(r => r.rowNumber === 1);
+  const headerRow = worksheet.rows.find((r) => r.rowNumber === 1);
   if (!headerRow) {
     throw new BadRequestException('Thiếu dòng tiêu đề');
   }
@@ -420,7 +423,9 @@ async function parseCatalogWorkbookRust(
         }
 
         if (cell.formula) {
-          throw new Error('Ô có công thức: hãy sao chép và dán dưới dạng giá trị');
+          throw new Error(
+            'Ô có công thức: hãy sao chép và dán dưới dạng giá trị',
+          );
         }
       } catch (error) {
         cellErrors.push(

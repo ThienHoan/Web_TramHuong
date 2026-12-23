@@ -64,7 +64,9 @@ export class StorageService {
 
     // Feature flag for Rust image processor
     // Support both old (ENABLE_RUST_IMAGE_PROCESSOR) and new (USE_RUST_IMAGE) variable names
-    const oldFlag = this.configService.get<string>('ENABLE_RUST_IMAGE_PROCESSOR');
+    const oldFlag = this.configService.get<string>(
+      'ENABLE_RUST_IMAGE_PROCESSOR',
+    );
     const newFlag = this.configService.get<string>('USE_RUST_IMAGE');
     this.useRustProcessor = (newFlag || oldFlag) === 'true';
 
@@ -122,7 +124,7 @@ export class StorageService {
 
         // Load and validate format
         const processor = new RustImageProcessor(file.buffer);
-        const metadata = processor.metadata();
+        const metadata = processor.metadata() as { format?: string };
 
         if (!['jpeg', 'png', 'webp'].includes(metadata.format || '')) {
           throw new Error('Unsupported image');
@@ -135,7 +137,8 @@ export class StorageService {
 
         this.logger.debug('✅ Rust processing successful');
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+        const errorMessage =
+          err instanceof Error ? err.message : 'Unknown error';
         this.logger.warn(
           `⚠️ Rust processing failed, falling back to Sharp: ${errorMessage}`,
         );
@@ -263,7 +266,7 @@ export class StorageService {
 
         // Load and validate format
         const processor = new RustImageProcessor(buffer);
-        const metadata = processor.metadata();
+        const metadata = processor.metadata() as { format?: string };
 
         if (!['jpeg', 'png', 'webp'].includes(metadata.format || '')) {
           throw new Error('Unsupported image');
@@ -281,7 +284,8 @@ export class StorageService {
 
         this.logger.debug('✅ Rust processing successful');
       } catch (err: unknown) {
-        const errorMessage = err instanceof Error ? err.message : 'Unknown error';
+        const errorMessage =
+          err instanceof Error ? err.message : 'Unknown error';
         this.logger.warn(
           `⚠️ Rust processing failed, falling back to Sharp: ${errorMessage}`,
         );
@@ -385,7 +389,9 @@ export class StorageService {
             ? [path, path.replace(/\.webp$/, '-thumb.webp')]
             : [path],
         );
-      throw new BadRequestException('Không thể lưu thumbnail vào Supabase Storage');
+      throw new BadRequestException(
+        'Không thể lưu thumbnail vào Supabase Storage',
+      );
     }
     return {
       url: this.supabase.storage.from(this.BUCKET_NAME).getPublicUrl(path).data

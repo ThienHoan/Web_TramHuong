@@ -136,9 +136,7 @@ describe('admin lists and exports', () => {
     ['contacts', { from: '2026-02-30' }],
     ['orders', { from: '2026-11-02', to: '2026-11-01' }],
   ])('rejects invalid list input %s %j', async (resource, input) => {
-    await expect(
-      setup().service.list(resource, input as Record<string, string>),
-    ).rejects.toThrow();
+    await expect(setup().service.list(resource, input)).rejects.toThrow();
   });
   it('exports every filtered page instead of only the visible page', async () => {
     const { service } = setup(

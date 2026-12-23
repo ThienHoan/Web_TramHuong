@@ -206,7 +206,7 @@ describe('GeminiInteractionsAdapter (fake transport only)', () => {
       Promise<Response>,
       [string | URL | Request, RequestInit?]
     >(() => json(interaction('{"ids":["p2","ghost","p2","p1"]}')));
-    await expect(run(transport as unknown as typeof fetch)).resolves.toEqual({
+    await expect(run(transport)).resolves.toEqual({
       ids: ['p2', 'p1'],
       totalTokens: 420,
       status: 'completed',
@@ -260,9 +260,7 @@ describe('GeminiInteractionsAdapter (fake transport only)', () => {
       'UNAVAILABLE',
     ],
   ])('%s → %s', async (_name, transport, code) => {
-    await expect(
-      run(transport as unknown as typeof fetch),
-    ).rejects.toMatchObject({ code });
+    await expect(run(transport)).rejects.toMatchObject({ code });
   });
   it('times out and aborts a hanging request', async () => {
     const transport = (_url: unknown, init?: RequestInit) =>

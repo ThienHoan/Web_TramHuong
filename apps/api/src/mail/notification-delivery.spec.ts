@@ -116,20 +116,23 @@ describe('notification outbox policy/worker and SMTP compatibility', () => {
       NODE_ENV: 'test',
       INTEGRATIONS_ENV: 'staging',
     },
-  ])('blocks capture/send for policy %j', async (values: Record<string, string>) => {
-    const { service, repo, simulate, usage } = setup(values);
-    await expect(service.capture(id, 'payment_success')).rejects.toThrow(
-      'NOT_EXECUTABLE',
-    );
-    await expect(service.drain()).rejects.toThrow('NOT_EXECUTABLE');
-    await expect(service.reconcile()).rejects.toThrow('NOT_EXECUTABLE');
-    await expect(service.reconcileShipments()).rejects.toThrow(
-      'NOT_EXECUTABLE',
-    );
-    expect(repo.capture).not.toHaveBeenCalled();
-    expect(usage.claimMock).not.toHaveBeenCalled();
-    expect(simulate).not.toHaveBeenCalled();
-  });
+  ])(
+    'blocks capture/send for policy %j',
+    async (values: Record<string, string>) => {
+      const { service, repo, simulate, usage } = setup(values);
+      await expect(service.capture(id, 'payment_success')).rejects.toThrow(
+        'NOT_EXECUTABLE',
+      );
+      await expect(service.drain()).rejects.toThrow('NOT_EXECUTABLE');
+      await expect(service.reconcile()).rejects.toThrow('NOT_EXECUTABLE');
+      await expect(service.reconcileShipments()).rejects.toThrow(
+        'NOT_EXECUTABLE',
+      );
+      expect(repo.capture).not.toHaveBeenCalled();
+      expect(usage.claimMock).not.toHaveBeenCalled();
+      expect(simulate).not.toHaveBeenCalled();
+    },
+  );
   it('rejects malformed flag without printing value', () => {
     expect(() =>
       setup({ FEATURE_NOTIFICATION_OUTBOX_ENABLED: 'SECRET' }),

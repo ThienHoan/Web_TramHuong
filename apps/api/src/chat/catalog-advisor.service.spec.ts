@@ -6,7 +6,19 @@ import { IntegrationExecutor } from '../integrations/integration-executor';
 import { loadIntegrationRegistry } from '../integrations/integrations.config';
 import type { CatalogSearchRepository } from '../products/catalog-search.repository';
 
-const product: any = {
+const product: {
+  id: string;
+  slug: string;
+  price: number;
+  quantity: number;
+  is_active: boolean;
+  category_id: string;
+  variants: null;
+  discount_percentage: number;
+  discount_start_date: null;
+  discount_end_date: null;
+  translation: { title: string; description: string };
+} = {
   id: 'sku-1',
   slug: 'vong-tay-tram',
   price: 200000,
@@ -151,9 +163,9 @@ describe('grounded catalog advisor and keyword baseline', () => {
     const selectCalls = select.mock.calls;
     expect(selectCalls[0][0]).toEqual([
       {
-        id: (product as { id: string }).id,
-        title: (product as { translation: { title: string } }).translation.title,
-        slug: (product as { slug: string }).slug,
+        id: product.id,
+        title: product.translation.title,
+        slug: product.slug,
         price: 180000,
         quantity: 2,
       },

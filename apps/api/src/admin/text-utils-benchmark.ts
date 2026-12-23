@@ -18,9 +18,9 @@ const jsTextUtils = {
       .replace(/^-|-$/g, ''),
 
   normalizeNfc: (text: string) => text.normalize('NFC'),
-  
+
   normalizeNfd: (text: string) => text.normalize('NFD'),
-  
+
   parseNumber: (text: string) => {
     const trimmed = text.trim();
     if (!/^\d+(?:\.\d{1,2})?$/.test(trimmed)) {
@@ -73,7 +73,10 @@ function benchmark(name: string, fn: () => void, iterations: number = 1) {
 
 console.log('--- Test 1: Slugify Batch Processing ---');
 for (const size of batchSizes) {
-  const batch = Array(size).fill(vietnameseNames).flat().slice(0, size);
+  const batch: string[] = Array(size)
+    .fill(vietnameseNames)
+    .flat()
+    .slice(0, size) as string[];
 
   // Rust batch
   const rustBatch = benchmark(
@@ -85,32 +88,43 @@ for (const size of batchSizes) {
   // Rust individual
   const rustIndividual = benchmark(
     `Rust individual (${size} items)`,
-    () => batch.map((name) => textUtils.slugify(name)),
+    () => batch.map((name: string) => textUtils.slugify(name)),
     10,
   );
 
   // JavaScript batch
   const jsBatch = benchmark(
     `JS batch (${size} items)`,
-    () => batch.map((name) => jsTextUtils.slugify(name)),
+    () => batch.map((name: string) => jsTextUtils.slugify(name)),
     10,
   );
 
   console.log(`\nBatch size: ${size}`);
-  console.log(`  Rust batch:       ${rustBatch.perOp.toFixed(2)}ms per operation`);
-  console.log(`  Rust individual:  ${rustIndividual.perOp.toFixed(2)}ms per operation`);
-  console.log(`  JS batch:         ${jsBatch.perOp.toFixed(2)}ms per operation`);
-  
+  console.log(
+    `  Rust batch:       ${rustBatch.perOp.toFixed(2)}ms per operation`,
+  );
+  console.log(
+    `  Rust individual:  ${rustIndividual.perOp.toFixed(2)}ms per operation`,
+  );
+  console.log(
+    `  JS batch:         ${jsBatch.perOp.toFixed(2)}ms per operation`,
+  );
+
   const rustBatchSpeedup = jsBatch.perOp / rustBatch.perOp;
   const rustIndividualSpeedup = jsBatch.perOp / rustIndividual.perOp;
-  
+
   console.log(`  Rust batch speedup:      ${rustBatchSpeedup.toFixed(2)}x`);
-  console.log(`  Rust individual speedup: ${rustIndividualSpeedup.toFixed(2)}x`);
+  console.log(
+    `  Rust individual speedup: ${rustIndividualSpeedup.toFixed(2)}x`,
+  );
 }
 
 console.log('\n--- Test 2: Unicode Normalization Batch ---');
 for (const size of batchSizes) {
-  const batch = Array(size).fill(vietnameseNames).flat().slice(0, size);
+  const batch: string[] = Array(size)
+    .fill(vietnameseNames)
+    .flat()
+    .slice(0, size) as string[];
 
   const rustNfc = benchmark(
     `Rust NFC (${size} items)`,
@@ -126,26 +140,33 @@ for (const size of batchSizes) {
 
   const jsNfc = benchmark(
     `JS NFC (${size} items)`,
-    () => batch.map((name) => jsTextUtils.normalizeNfc(name)),
+    () => batch.map((name: string) => jsTextUtils.normalizeNfc(name)),
     10,
   );
 
   const jsNfd = benchmark(
     `JS NFD (${size} items)`,
-    () => batch.map((name) => jsTextUtils.normalizeNfd(name)),
+    () => batch.map((name: string) => jsTextUtils.normalizeNfd(name)),
     10,
   );
 
   console.log(`\nBatch size: ${size}`);
-  console.log(`  Rust NFC: ${rustNfc.perOp.toFixed(2)}ms (${(jsNfc.perOp / rustNfc.perOp).toFixed(2)}x)`);
-  console.log(`  Rust NFD: ${rustNfd.perOp.toFixed(2)}ms (${(jsNfd.perOp / rustNfd.perOp).toFixed(2)}x)`);
+  console.log(
+    `  Rust NFC: ${rustNfc.perOp.toFixed(2)}ms (${(jsNfc.perOp / rustNfc.perOp).toFixed(2)}x)`,
+  );
+  console.log(
+    `  Rust NFD: ${rustNfd.perOp.toFixed(2)}ms (${(jsNfd.perOp / rustNfd.perOp).toFixed(2)}x)`,
+  );
   console.log(`  JS NFC:   ${jsNfc.perOp.toFixed(2)}ms`);
   console.log(`  JS NFD:   ${jsNfd.perOp.toFixed(2)}ms`);
 }
 
 console.log('\n--- Test 3: Number Parsing Batch ---');
 for (const size of batchSizes) {
-  const batch = Array(size).fill(priceStrings).flat().slice(0, size);
+  const batch: string[] = Array(size)
+    .fill(priceStrings)
+    .flat()
+    .slice(0, size) as string[];
 
   const rustBatch = benchmark(
     `Rust batch (${size} items)`,
@@ -155,12 +176,14 @@ for (const size of batchSizes) {
 
   const jsBatch = benchmark(
     `JS batch (${size} items)`,
-    () => batch.map((str) => jsTextUtils.parseNumber(str)),
+    () => batch.map((str: string) => jsTextUtils.parseNumber(str)),
     10,
   );
 
   console.log(`\nBatch size: ${size}`);
-  console.log(`  Rust: ${rustBatch.perOp.toFixed(2)}ms (${(jsBatch.perOp / rustBatch.perOp).toFixed(2)}x)`);
+  console.log(
+    `  Rust: ${rustBatch.perOp.toFixed(2)}ms (${(jsBatch.perOp / rustBatch.perOp).toFixed(2)}x)`,
+  );
   console.log(`  JS:   ${jsBatch.perOp.toFixed(2)}ms`);
 }
 
@@ -174,7 +197,10 @@ const filenames = [
 ];
 
 for (const size of batchSizes) {
-  const batch = Array(size).fill(filenames).flat().slice(0, size);
+  const batch: string[] = Array(size)
+    .fill(filenames)
+    .flat()
+    .slice(0, size) as string[];
 
   const rustBatch = benchmark(
     `Rust batch (${size} items)`,
@@ -184,17 +210,25 @@ for (const size of batchSizes) {
 
   const jsBatch = benchmark(
     `JS batch (${size} items)`,
-    () => batch.map((name) => jsTextUtils.fileKey(name)),
+    () => batch.map((name: string) => jsTextUtils.fileKey(name)),
     10,
   );
 
   console.log(`\nBatch size: ${size}`);
-  console.log(`  Rust: ${rustBatch.perOp.toFixed(2)}ms (${(jsBatch.perOp / rustBatch.perOp).toFixed(2)}x)`);
+  console.log(
+    `  Rust: ${rustBatch.perOp.toFixed(2)}ms (${(jsBatch.perOp / rustBatch.perOp).toFixed(2)}x)`,
+  );
   console.log(`  JS:   ${jsBatch.perOp.toFixed(2)}ms`);
 }
 
 console.log('\n--- Summary ---');
-console.log('Rust text-utils provides consistent performance for batch operations.');
-console.log('For small batches (<100), JavaScript may be faster due to N-API overhead.');
-console.log('For large batches (>1000), Rust shows better scaling and predictable performance.');
+console.log(
+  'Rust text-utils provides consistent performance for batch operations.',
+);
+console.log(
+  'For small batches (<100), JavaScript may be faster due to N-API overhead.',
+);
+console.log(
+  'For large batches (>1000), Rust shows better scaling and predictable performance.',
+);
 console.log('\n✅ Benchmark completed!');

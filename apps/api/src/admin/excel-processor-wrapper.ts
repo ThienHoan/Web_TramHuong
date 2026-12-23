@@ -14,7 +14,8 @@ import { Workbook, CellValue as ExcelJSCellValue } from 'exceljs';
 const USE_RUST_PROCESSOR = process.env.USE_RUST_EXCEL === 'true';
 
 // Lazy-load Rust module to avoid errors if not built
-let rustProcessor: typeof import('../../../../rust-modules/excel-processor') | null = null;
+let rustProcessor:
+  typeof import('../../../../rust-modules/excel-processor') | null = null;
 
 try {
   if (USE_RUST_PROCESSOR) {
@@ -26,7 +27,10 @@ try {
   }
 } catch (error) {
   if (USE_RUST_PROCESSOR) {
-    console.warn('[Excel] Failed to load Rust processor, falling back to ExcelJS:', error);
+    console.warn(
+      '[Excel] Failed to load Rust processor, falling back to ExcelJS:',
+      error,
+    );
   }
   rustProcessor = null;
 }
@@ -75,9 +79,9 @@ export async function parseExcel(
         name: rustResult.name,
         rowCount: rustResult.row_count,
         colCount: rustResult.col_count,
-        rows: rustResult.rows.map(row => ({
+        rows: rustResult.rows.map((row) => ({
           rowNumber: row.row_number,
-          cells: row.cells.map(cell => ({
+          cells: row.cells.map((cell) => ({
             value: cell.value,
             formula: cell.formula,
             link: cell.link,
@@ -87,7 +91,10 @@ export async function parseExcel(
         })),
       };
     } catch (error) {
-      console.warn('[Excel] Rust parser failed, falling back to ExcelJS:', error);
+      console.warn(
+        '[Excel] Rust parser failed, falling back to ExcelJS:',
+        error,
+      );
     }
   }
 
@@ -147,7 +154,10 @@ export async function getExcelMetadata(
         sheetNames: rustResult.sheet_names,
       };
     } catch (error) {
-      console.warn('[Excel] Rust metadata failed, falling back to ExcelJS:', error);
+      console.warn(
+        '[Excel] Rust metadata failed, falling back to ExcelJS:',
+        error,
+      );
     }
   }
 
@@ -178,7 +188,10 @@ export function generateExcel(
     try {
       return rustProcessor.generateExcel(sheetName, columns, rows);
     } catch (error) {
-      console.warn('[Excel] Rust generator failed, falling back to ExcelJS:', error);
+      console.warn(
+        '[Excel] Rust generator failed, falling back to ExcelJS:',
+        error,
+      );
     }
   }
 
@@ -234,7 +247,10 @@ export function generateTemplate(
         validationData,
       );
     } catch (error) {
-      console.warn('[Excel] Rust template generator failed, falling back to ExcelJS:', error);
+      console.warn(
+        '[Excel] Rust template generator failed, falling back to ExcelJS:',
+        error,
+      );
     }
   }
 
@@ -282,7 +298,11 @@ function convertExcelJSCell(value: ExcelJSCellValue): CellValue {
     };
   }
 
-  if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+  if (
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean'
+  ) {
     const str = String(value).trim();
     const num = typeof value === 'number' ? value : null;
     return {
@@ -307,7 +327,9 @@ function convertExcelJSCell(value: ExcelJSCellValue): CellValue {
 
     if ('hyperlink' in value) {
       return {
-        value: (value as { text?: unknown }).text ? String((value as { text: unknown }).text) : '',
+        value: (value as { text?: unknown }).text
+          ? String((value as { text: unknown }).text)
+          : '',
         formula: null,
         link: String((value as { hyperlink: unknown }).hyperlink),
         number: null,
@@ -316,7 +338,7 @@ function convertExcelJSCell(value: ExcelJSCellValue): CellValue {
     }
 
     if ('richText' in value) {
-      const text = (value as { richText: Array<{ text: string }> }).richText
+      const text = value.richText
         .map((part) => part.text)
         .join('')
         .trim();
@@ -330,8 +352,9 @@ function convertExcelJSCell(value: ExcelJSCellValue): CellValue {
     }
   }
 
+  // Fallback for unknown types - convert to JSON string
   return {
-    value: String(value),
+    value: typeof value === 'object' ? JSON.stringify(value) : String(value),
     formula: null,
     link: null,
     number: null,
