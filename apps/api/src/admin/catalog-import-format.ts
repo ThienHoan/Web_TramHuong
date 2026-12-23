@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { Workbook, CellValue } from 'exceljs';
 import { publicImageUrl } from '../storage/remote-image';
+import { generateTemplate as generateTemplateRust } from './excel-processor-wrapper';
 
 export type ImportResource = 'products' | 'categories';
 export interface TemplateCategory {

@@ -1,0 +1,31 @@
+[package]
+name = "excel-processor"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# N-API bindings for Node.js
+napi = "2.16"
+napi-derive = "2.16"
+
+# Excel reading with calamine (fast XLSX parser)
+calamine = "0.27"
+
+# Excel writing with rust_xlsxwriter (fast XLSX generator)
+rust_xlsxwriter = "0.78"
+
+# For error handling
+thiserror = "2.0"
+
+[build-dependencies]
+napi-build = "2.1"
+
+[profile.release]
+# Optimize for performance
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

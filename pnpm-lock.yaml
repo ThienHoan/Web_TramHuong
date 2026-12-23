@@ -44,6 +44,9 @@ importers:
       '@types/multer':
         specifier: ^2.0.0
         version: 2.3.0
+      '@web-tramhuong/image-processor':
+        specifier: link:..\..\rust-modules\image-processor
+        version: link:../../rust-modules/image-processor
       cache-manager:
         specifier: ^7.2.7
         version: 7.2.12
@@ -389,6 +392,12 @@ importers:
       typescript:
         specifier: ^5
         version: 5.9.3
+
+  rust-modules/excel-processor:
+    devDependencies:
+      '@napi-rs/cli':
+        specifier: ^2.18.4
+        version: 2.18.4
 
   rust-modules/image-processor:
     devDependencies:
