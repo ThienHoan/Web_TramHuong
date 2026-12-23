@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "High-performance image processing with Rust",
   "main": "index.js",
-  "types": "index.d.ts",
+  "types": "index.ts",
   "napi": {
     "name": "image-processor",
     "triples": {

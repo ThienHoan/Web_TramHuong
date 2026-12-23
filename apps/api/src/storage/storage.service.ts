@@ -132,8 +132,8 @@ export class StorageService {
 
         // Process: rotate, resize, convert to WebP (methods don't chain)
         processor.rotate();
-        processor.resize(512, 512, { fit: 1 }); // 1 = Cover
-        buffer = processor.toWebp({ quality: 82 });
+        processor.resize(512, 512, { fit: 'cover' });
+        buffer = await processor.toWebp({ quality: 82 });
 
         this.logger.debug('✅ Rust processing successful');
       } catch (err: unknown) {
@@ -274,13 +274,19 @@ export class StorageService {
 
         // Process main image: rotate, resize to max 1600x1600, convert to WebP
         processor.rotate();
-        processor.resize(1600, 1600, { fit: 0, withoutEnlargement: true }); // 0 = Inside
-        main = processor.toWebp({ quality: 82, effort: 4 });
+        processor.resize(1600, 1600, {
+          fit: 'inside',
+          withoutEnlargement: true,
+        });
+        main = await processor.toWebp({ quality: 82, effort: 4 });
 
         // Process thumbnail from main
         const thumbProcessor = new RustImageProcessor(main);
-        thumbProcessor.resize(480, 480, { fit: 0, withoutEnlargement: true }); // 0 = Inside
-        thumbnail = thumbProcessor.toWebp({ quality: 78 });
+        thumbProcessor.resize(480, 480, {
+          fit: 'inside',
+          withoutEnlargement: true,
+        });
+        thumbnail = await thumbProcessor.toWebp({ quality: 78 });
 
         this.logger.debug('✅ Rust processing successful');
       } catch (err: unknown) {

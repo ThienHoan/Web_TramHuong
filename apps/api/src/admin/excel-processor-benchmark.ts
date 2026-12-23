@@ -45,7 +45,7 @@ async function benchmarkParsing(): Promise<BenchmarkResult> {
   // Benchmark ExcelJS
   const exceljsStart = Date.now();
   const excelWorkbook = new Workbook();
-  await excelWorkbook.xlsx.load(buffer);
+  await excelWorkbook.xlsx.load(buffer.buffer);
   const excelSheet = excelWorkbook.worksheets[0];
   excelSheet.eachRow(() => {
     // Count rows for benchmarking

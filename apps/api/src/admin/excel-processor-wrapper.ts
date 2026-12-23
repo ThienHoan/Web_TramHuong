@@ -100,7 +100,7 @@ export async function parseExcel(
 
   // Fallback to ExcelJS
   const workbook = new Workbook();
-  await workbook.xlsx.load(buffer);
+  await workbook.xlsx.load(buffer.buffer as ArrayBuffer);
 
   const sheet = sheetName
     ? workbook.getWorksheet(sheetName)
@@ -163,7 +163,7 @@ export async function getExcelMetadata(
 
   // Fallback to ExcelJS
   const workbook = new Workbook();
-  await workbook.xlsx.load(buffer);
+  await workbook.xlsx.load(buffer.buffer as ArrayBuffer);
 
   return {
     sheetCount: workbook.worksheets.length,
