@@ -1,7 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { Workbook, CellValue } from 'exceljs';
 import { publicImageUrl } from '../storage/remote-image';
-import { generateTemplate as generateTemplateRust } from './excel-processor-wrapper';
+import * as excelProcessor from './excel-processor-wrapper';
 
 export type ImportResource = 'products' | 'categories';
 export interface TemplateCategory {
@@ -225,6 +225,20 @@ export async function parseCatalogWorkbook(
   resource: ImportResource,
 ): Promise<ImportRow[]> {
   checkWorkbookSize(buffer);
+
+  // Try Rust Excel processor first (10x faster)
+  const USE_RUST = process.env.USE_RUST_EXCEL === 'true';
+
+  if (USE_RUST) {
+    try {
+      return await parseCatalogWorkbookRust(buffer, resource);
+    } catch (error) {
+      console.warn('[Catalog] Rust parser failed, falling back to ExcelJS:', error);
+      // Fall through to ExcelJS
+    }
+  }
+
+  // Original ExcelJS implementation (fallback)
   const workbook = new Workbook();
   try {
     await workbook.xlsx.load(
@@ -310,6 +324,147 @@ export async function parseCatalogWorkbook(
   }
   if (!rows.length)
     throw new BadRequestException('Không có dòng dữ liệu để nhập');
+  return rows;
+}
+
+/**
+ * Parse catalog workbook using Rust Excel processor (10x faster)
+ */
+async function parseCatalogWorkbookRust(
+  buffer: Buffer,
+  resource: ImportResource,
+): Promise<ImportRow[]> {
+  const sheetName = resource === 'products' ? 'San pham' : 'Danh muc';
+
+  // Parse with Rust
+  const worksheet = await excelProcessor.parseExcel(buffer, sheetName);
+
+  if (worksheet.rowCount < 2) {
+    throw new BadRequestException('File chưa có dữ liệu');
+  }
+
+  if (worksheet.rowCount > MAX_IMPORT_ROWS + 1 || worksheet.colCount > 30) {
+    throw new BadRequestException(
+      `Tối đa ${MAX_IMPORT_ROWS} dòng và 30 cột mỗi lần nhập`,
+    );
+  }
+
+  // Parse header row
+  const headerRow = worksheet.rows.find(r => r.rowNumber === 1);
+  if (!headerRow) {
+    throw new BadRequestException('Thiếu dòng tiêu đề');
+  }
+
+  const columns = new Map<number, string>();
+  const seenHeaders = new Set<string>();
+
+  headerRow.cells.forEach((cell, index) => {
+    if (cell.isEmpty || !cell.value) return;
+    const header = slugify(cell.value).replace(/-/g, '_');
+    if (!header) return;
+
+    if (!COLUMNS[resource].includes(header)) {
+      throw new BadRequestException(
+        `Cột không được hỗ trợ: ${header}. Hãy dùng file mẫu.`,
+      );
+    }
+
+    if (seenHeaders.has(header)) {
+      throw new BadRequestException(`Cột bị trùng: ${header}`);
+    }
+
+    seenHeaders.add(header);
+    columns.set(index, header);
+  });
+
+  // Check required columns
+  const required =
+    resource === 'products'
+      ? ['ten_san_pham', 'danh_muc_slug', 'gia', 'so_luong']
+      : ['ten_danh_muc'];
+
+  for (const header of required) {
+    if (!seenHeaders.has(header)) {
+      throw new BadRequestException(`Thiếu cột ${header}`);
+    }
+  }
+
+  // Parse data rows
+  const rows: ImportRow[] = [];
+  const seen = new Set<string>();
+
+  for (const row of worksheet.rows) {
+    if (row.rowNumber <= 1) continue; // Skip header
+
+    const raw: Record<string, string> = {};
+    const cellErrors: string[] = [];
+    let populated = false;
+
+    columns.forEach((key, colIndex) => {
+      const cell = row.cells[colIndex];
+      if (!cell) return;
+
+      if (!cell.isEmpty) populated = true;
+
+      try {
+        // Extract cell text value
+        const isImageColumn = key.startsWith('anh_');
+        if (cell.link && isImageColumn) {
+          raw[key] = cell.link;
+        } else if (cell.value) {
+          raw[key] = cell.value;
+        } else if (cell.number !== null) {
+          raw[key] = String(cell.number);
+        } else {
+          raw[key] = '';
+        }
+
+        if (cell.formula) {
+          throw new Error('Ô có công thức: hãy sao chép và dán dưới dạng giá trị');
+        }
+      } catch (error) {
+        cellErrors.push(
+          error instanceof Error ? error.message : 'Ô không hợp lệ',
+        );
+      }
+    });
+
+    if (!populated) continue;
+
+    const normalized = normalizeCatalogRow(resource, {
+      slug: raw.slug,
+      name: raw.ten_san_pham || raw.ten_danh_muc,
+      name_en: raw.ten_tieng_anh,
+      description: raw.mo_ta,
+      description_en: raw.mo_ta_tieng_anh,
+      category: raw.danh_muc_slug,
+      price: raw.gia,
+      quantity: raw.so_luong,
+      images: [1, 2, 3, 4, 5]
+        .map((index) => raw[`anh_${index}`])
+        .filter(Boolean),
+    });
+
+    const errors = [...cellErrors, ...normalized.errors];
+
+    if (seen.has(normalized.data.slug)) {
+      errors.push('Slug bị trùng trong file');
+    }
+    seen.add(normalized.data.slug);
+
+    rows.push({
+      row: row.rowNumber,
+      data: normalized.data,
+      errors,
+      warnings: [],
+      action: 'create',
+    });
+  }
+
+  if (!rows.length) {
+    throw new BadRequestException('Không có dòng dữ liệu để nhập');
+  }
+
   return rows;
 }
 

@@ -40,12 +40,12 @@ async function benchmarkParsing(): Promise<BenchmarkResult> {
     ]);
   }
 
-  const buffer = (await workbook.xlsx.writeBuffer()) as Buffer;
+  const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
 
   // Benchmark ExcelJS
   const exceljsStart = Date.now();
   const excelWorkbook = new Workbook();
-  await excelWorkbook.xlsx.load(buffer);
+  await excelWorkbook.xlsx.load(buffer as any);
   const excelSheet = excelWorkbook.worksheets[0];
   let excelRowCount = 0;
   excelSheet.eachRow(() => {

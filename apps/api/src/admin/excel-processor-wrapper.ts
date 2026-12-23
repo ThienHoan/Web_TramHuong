@@ -68,7 +68,23 @@ export async function parseExcel(
   // Try Rust implementation first
   if (rustProcessor) {
     try {
-      return rustProcessor.parseExcel(buffer, sheetName);
+      const rustResult = rustProcessor.parseExcel(buffer, sheetName);
+      // Map snake_case to camelCase
+      return {
+        name: rustResult.name,
+        rowCount: rustResult.row_count,
+        colCount: rustResult.col_count,
+        rows: rustResult.rows.map(row => ({
+          rowNumber: row.row_number,
+          cells: row.cells.map(cell => ({
+            value: cell.value,
+            formula: cell.formula,
+            link: cell.link,
+            number: cell.number,
+            isEmpty: cell.is_empty,
+          })),
+        })),
+      };
     } catch (error) {
       console.warn('[Excel] Rust parser failed, falling back to ExcelJS:', error);
     }
@@ -76,7 +92,7 @@ export async function parseExcel(
 
   // Fallback to ExcelJS
   const workbook = new Workbook();
-  await workbook.xlsx.load(buffer);
+  await workbook.xlsx.load(buffer as any);
 
   const sheet = sheetName
     ? workbook.getWorksheet(sheetName)
@@ -123,7 +139,12 @@ export async function getExcelMetadata(
   // Try Rust implementation first
   if (rustProcessor) {
     try {
-      return rustProcessor.getExcelMetadata(buffer);
+      const rustResult = rustProcessor.getExcelMetadata(buffer);
+      // Map snake_case to camelCase
+      return {
+        sheetCount: rustResult.sheet_count,
+        sheetNames: rustResult.sheet_names,
+      };
     } catch (error) {
       console.warn('[Excel] Rust metadata failed, falling back to ExcelJS:', error);
     }
@@ -131,7 +152,7 @@ export async function getExcelMetadata(
 
   // Fallback to ExcelJS
   const workbook = new Workbook();
-  await workbook.xlsx.load(buffer);
+  await workbook.xlsx.load(buffer as any);
 
   return {
     sheetCount: workbook.worksheets.length,
