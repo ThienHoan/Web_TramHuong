@@ -2,6 +2,7 @@ import {
   Injectable,
   BadRequestException,
   ForbiddenException,
+  Logger,
 } from '@nestjs/common';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { ConfigService } from '@nestjs/config';
@@ -9,6 +10,12 @@ import sharp from 'sharp';
 import { randomUUID } from 'node:crypto';
 import { downloadPublicImage } from './remote-image';
 import { Database } from '../common/types/database.types';
+
+// Import Rust image processor
+import {
+  ImageProcessor as RustImageProcessor,
+  hasSafeRasterSignature as rustHasSafeRasterSignature,
+} from '@web-tramhuong/image-processor';
 
 /** True only for JPEG, PNG or WebP magic bytes (the formats sharp may decode here). */
 export function hasSafeRasterSignature(buffer: Buffer): boolean {
@@ -34,6 +41,8 @@ export class StorageService {
     'image/webp',
     'image/avif',
   ];
+  private readonly useRustProcessor: boolean;
+  private readonly logger = new Logger(StorageService.name);
 
   constructor(private configService: ConfigService) {
     // Use service role key for admin operations
@@ -52,6 +61,16 @@ export class StorageService {
         persistSession: false,
       },
     });
+
+    // Feature flag for Rust image processor
+    this.useRustProcessor =
+      this.configService.get<string>('ENABLE_RUST_IMAGE_PROCESSOR') === 'true';
+
+    if (this.useRustProcessor) {
+      this.logger.log('🦀 Rust image processor enabled');
+    } else {
+      this.logger.log('📦 Using Sharp image processor (default)');
+    }
   }
 
   /**
@@ -87,29 +106,87 @@ export class StorageService {
       !hasSafeRasterSignature(file.buffer)
     )
       throw new BadRequestException('Hãy chọn ảnh JPG, PNG hoặc WebP.');
+
     let buffer: Buffer;
-    try {
-      const image = sharp(file.buffer, {
-        limitInputPixels: 16_000_000,
-        animated: false,
-        failOn: 'error',
-      });
-      const metadata = await image.metadata();
-      if (
-        !['jpeg', 'png', 'webp'].includes(metadata.format || '') ||
-        (metadata.pages || 1) > 1
-      )
-        throw new Error('Unsupported image');
-      buffer = await image
-        .rotate()
-        .resize(512, 512, { fit: 'cover' })
-        .webp({ quality: 82 })
-        .toBuffer();
-    } catch {
-      throw new BadRequestException(
-        'Không đọc được ảnh. Hãy chọn ảnh JPG, PNG hoặc WebP hợp lệ.',
-      );
+
+    if (this.useRustProcessor) {
+      try {
+        this.logger.debug('🦀 Processing avatar with Rust');
+
+        // Validate with Rust
+        if (!rustHasSafeRasterSignature(file.buffer)) {
+          throw new BadRequestException('Hãy chọn ảnh JPG, PNG hoặc WebP.');
+        }
+
+        // Load and validate format
+        const processor = new RustImageProcessor(file.buffer);
+        const metadata = processor.metadata();
+
+        if (!['jpeg', 'png', 'webp'].includes(metadata.format || '')) {
+          throw new Error('Unsupported image');
+        }
+
+        // Process: rotate, resize, convert to WebP (methods don't chain)
+        processor.rotate();
+        processor.resize(512, 512, { fit: 1 }); // 1 = Cover
+        buffer = processor.toWebp({ quality: 82 });
+
+        this.logger.debug('✅ Rust processing successful');
+      } catch (err) {
+        this.logger.warn(
+          `⚠️ Rust processing failed, falling back to Sharp: ${err.message}`,
+        );
+
+        // Fallback to Sharp
+        try {
+          const image = sharp(file.buffer, {
+            limitInputPixels: 16_000_000,
+            animated: false,
+            failOn: 'error',
+          });
+          const metadata = await image.metadata();
+          if (
+            !['jpeg', 'png', 'webp'].includes(metadata.format || '') ||
+            (metadata.pages || 1) > 1
+          )
+            throw new Error('Unsupported image');
+          buffer = await image
+            .rotate()
+            .resize(512, 512, { fit: 'cover' })
+            .webp({ quality: 82 })
+            .toBuffer();
+        } catch {
+          throw new BadRequestException(
+            'Không đọc được ảnh. Hãy chọn ảnh JPG, PNG hoặc WebP hợp lệ.',
+          );
+        }
+      }
+    } else {
+      // Original Sharp implementation
+      try {
+        const image = sharp(file.buffer, {
+          limitInputPixels: 16_000_000,
+          animated: false,
+          failOn: 'error',
+        });
+        const metadata = await image.metadata();
+        if (
+          !['jpeg', 'png', 'webp'].includes(metadata.format || '') ||
+          (metadata.pages || 1) > 1
+        )
+          throw new Error('Unsupported image');
+        buffer = await image
+          .rotate()
+          .resize(512, 512, { fit: 'cover' })
+          .webp({ quality: 82 })
+          .toBuffer();
+      } catch {
+        throw new BadRequestException(
+          'Không đọc được ảnh. Hãy chọn ảnh JPG, PNG hoặc WebP hợp lệ.',
+        );
+      }
     }
+
     // Reuse the existing public image bucket; customer files have their own namespace.
     const path = `avatars/${userId}/${randomUUID()}.webp`;
     const bucket = this.supabase.storage.from(this.BUCKET_NAME);
@@ -169,39 +246,114 @@ export class StorageService {
       throw new BadRequestException(
         'Không đọc được ảnh. Hãy dùng JPEG, PNG hoặc WebP hợp lệ.',
       );
-    try {
-      const image = sharp(buffer, {
-        limitInputPixels: 60_000_000,
-        animated: false,
-        failOn: 'error',
-      });
-      const metadata = await image.metadata();
-      if (!['jpeg', 'png', 'webp'].includes(metadata.format || ''))
-        throw new Error('Unsupported image');
-      main = await image
-        .rotate()
-        .resize({
-          width: 1600,
-          height: 1600,
-          fit: 'inside',
-          withoutEnlargement: true,
-        })
-        .webp({ quality: 82, effort: 4 })
-        .toBuffer();
-      thumbnail = await sharp(main)
-        .resize({
-          width: 480,
-          height: 480,
-          fit: 'inside',
-          withoutEnlargement: true,
-        })
-        .webp({ quality: 78 })
-        .toBuffer();
-    } catch {
-      throw new BadRequestException(
-        'Không đọc được ảnh. Hãy dùng JPEG, PNG hoặc WebP hợp lệ.',
-      );
+
+    if (this.useRustProcessor) {
+      try {
+        this.logger.debug('🦀 Processing product image with Rust');
+
+        // Validate with Rust
+        if (!rustHasSafeRasterSignature(buffer)) {
+          throw new BadRequestException(
+            'Không đọc được ảnh. Hãy dùng JPEG, PNG hoặc WebP hợp lệ.',
+          );
+        }
+
+        // Load and validate format
+        const processor = new RustImageProcessor(buffer);
+        const metadata = processor.metadata();
+
+        if (!['jpeg', 'png', 'webp'].includes(metadata.format || '')) {
+          throw new Error('Unsupported image');
+        }
+
+        // Process main image: rotate, resize to max 1600x1600, convert to WebP
+        processor.rotate();
+        processor.resize(1600, 1600, { fit: 0, withoutEnlargement: true }); // 0 = Inside
+        main = processor.toWebp({ quality: 82, effort: 4 });
+
+        // Process thumbnail from main
+        const thumbProcessor = new RustImageProcessor(main);
+        thumbProcessor.resize(480, 480, { fit: 0, withoutEnlargement: true }); // 0 = Inside
+        thumbnail = thumbProcessor.toWebp({ quality: 78 });
+
+        this.logger.debug('✅ Rust processing successful');
+      } catch (err) {
+        this.logger.warn(
+          `⚠️ Rust processing failed, falling back to Sharp: ${err.message}`,
+        );
+
+        // Fallback to Sharp
+        try {
+          const image = sharp(buffer, {
+            limitInputPixels: 60_000_000,
+            animated: false,
+            failOn: 'error',
+          });
+          const metadata = await image.metadata();
+          if (!['jpeg', 'png', 'webp'].includes(metadata.format || ''))
+            throw new Error('Unsupported image');
+          main = await image
+            .rotate()
+            .resize({
+              width: 1600,
+              height: 1600,
+              fit: 'inside',
+              withoutEnlargement: true,
+            })
+            .webp({ quality: 82, effort: 4 })
+            .toBuffer();
+          thumbnail = await sharp(main)
+            .resize({
+              width: 480,
+              height: 480,
+              fit: 'inside',
+              withoutEnlargement: true,
+            })
+            .webp({ quality: 78 })
+            .toBuffer();
+        } catch {
+          throw new BadRequestException(
+            'Không đọc được ảnh. Hãy dùng JPEG, PNG hoặc WebP hợp lệ.',
+          );
+        }
+      }
+    } else {
+      // Original Sharp implementation
+      try {
+        const image = sharp(buffer, {
+          limitInputPixels: 60_000_000,
+          animated: false,
+          failOn: 'error',
+        });
+        const metadata = await image.metadata();
+        if (!['jpeg', 'png', 'webp'].includes(metadata.format || ''))
+          throw new Error('Unsupported image');
+        main = await image
+          .rotate()
+          .resize({
+            width: 1600,
+            height: 1600,
+            fit: 'inside',
+            withoutEnlargement: true,
+          })
+          .webp({ quality: 82, effort: 4 })
+          .toBuffer();
+        thumbnail = await sharp(main)
+          .resize({
+            width: 480,
+            height: 480,
+            fit: 'inside',
+            withoutEnlargement: true,
+          })
+          .webp({ quality: 78 })
+          .toBuffer();
+      } catch {
+        throw new BadRequestException(
+          'Không đọc được ảnh. Hãy dùng JPEG, PNG hoặc WebP hợp lệ.',
+        );
+      }
     }
+
     const path = `products/optimized/${randomUUID()}.webp`;
     const thumbnailPath = path.replace(/\.webp$/, '-thumb.webp');
     const mainResult = await this.supabase.storage
@@ -229,12 +381,12 @@ export class StorageService {
             ? [path, path.replace(/\.webp$/, '-thumb.webp')]
             : [path],
         );
-      throw new BadRequestException('Không thể lưu ảnh thu nhỏ');
+      throw new BadRequestException('Không thể lưu thumbnail vào Supabase Storage');
     }
     return {
-      path,
       url: this.supabase.storage.from(this.BUCKET_NAME).getPublicUrl(path).data
         .publicUrl,
+      path,
     };
   }
 
