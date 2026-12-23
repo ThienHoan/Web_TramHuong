@@ -1,0 +1,17 @@
+# Rust
+target/
+Cargo.lock
+
+# N-API
+*.node
+index.js
+index.d.ts
+*.*.node
+
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Build artifacts
+*.d.ts.map

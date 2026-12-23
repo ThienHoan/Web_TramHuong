@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "image-processor",
+]
+
+[workspace.dependencies]
+napi = "2.16"
+napi-derive = "2.16"
+napi-build = "2.1"
+image = "0.25"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = 3
