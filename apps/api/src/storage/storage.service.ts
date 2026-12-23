@@ -63,8 +63,10 @@ export class StorageService {
     });
 
     // Feature flag for Rust image processor
-    this.useRustProcessor =
-      this.configService.get<string>('ENABLE_RUST_IMAGE_PROCESSOR') === 'true';
+    // Support both old (ENABLE_RUST_IMAGE_PROCESSOR) and new (USE_RUST_IMAGE) variable names
+    const oldFlag = this.configService.get<string>('ENABLE_RUST_IMAGE_PROCESSOR');
+    const newFlag = this.configService.get<string>('USE_RUST_IMAGE');
+    this.useRustProcessor = (newFlag || oldFlag) === 'true';
 
     if (this.useRustProcessor) {
       this.logger.log('🦀 Rust image processor enabled');
