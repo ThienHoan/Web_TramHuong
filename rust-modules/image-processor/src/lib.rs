@@ -217,7 +217,7 @@ impl ImageProcessor {
     /// Convert to JPEG and return buffer
     #[napi]
     pub fn to_jpeg(&self, quality: Option<u32>) -> Result<Buffer> {
-        let q = quality.unwrap_or(80).min(100).max(1);
+        let _q = quality.unwrap_or(80).min(100).max(1);
 
         let mut buffer = Vec::new();
         let mut cursor = Cursor::new(&mut buffer);

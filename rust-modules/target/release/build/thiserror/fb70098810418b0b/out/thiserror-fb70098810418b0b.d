@@ -1,0 +1,14 @@
+F:\Web_TramHuong\rust-modules\target\release\build\thiserror/fb70098810418b0b\out\thiserror-fb70098810418b0b.d: C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\lib.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\aserror.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\display.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\var.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\private.rs F:\Web_TramHuong\rust-modules\target\release\build\thiserror/b2b6a15783aa33a2\out/private.rs
+
+F:\Web_TramHuong\rust-modules\target\release\build\thiserror/fb70098810418b0b\out\libthiserror-fb70098810418b0b.rlib: C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\lib.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\aserror.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\display.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\var.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\private.rs F:\Web_TramHuong\rust-modules\target\release\build\thiserror/b2b6a15783aa33a2\out/private.rs
+
+F:\Web_TramHuong\rust-modules\target\release\build\thiserror/fb70098810418b0b\out\libthiserror-fb70098810418b0b.rmeta: C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\lib.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\aserror.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\display.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\var.rs C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\private.rs F:\Web_TramHuong\rust-modules\target\release\build\thiserror/b2b6a15783aa33a2\out/private.rs
+
+C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\lib.rs:
+C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\aserror.rs:
+C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\display.rs:
+C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\var.rs:
+C:\Users\Admin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\thiserror-2.0.23\src\private.rs:
+F:\Web_TramHuong\rust-modules\target\release\build\thiserror/b2b6a15783aa33a2\out/private.rs:
+
+# env-dep:OUT_DIR=F:\\Web_TramHuong\\rust-modules\\target\\release\\build\\thiserror/b2b6a15783aa33a2\\out
