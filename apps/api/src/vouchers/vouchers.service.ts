@@ -147,9 +147,10 @@ export class VouchersService {
     //   updateData.discount_amount = updates.discount_amount;
     // }
 
+    const updatePayload: any = updateData;
     const { data, error } = await this.supabase
       .from('vouchers')
-      .update(updateData)
+      .update(updatePayload)
       .eq('id', id)
       .select()
       .single();

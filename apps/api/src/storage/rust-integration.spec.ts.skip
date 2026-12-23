@@ -28,7 +28,7 @@ describe('StorageService with Rust Integration', () => {
           provide: ConfigService,
           useValue: {
             get: jest.fn((key: string) => {
-              const config = {
+              const config: Record<string, string> = {
                 SUPABASE_URL: 'https://test.supabase.co',
                 SUPABASE_KEY: 'test-key',
                 SUPABASE_STORAGE_BUCKET: 'test-bucket',
@@ -88,7 +88,7 @@ describe('StorageService with Rust Integration', () => {
       } as Express.Multer.File;
 
       // This will use Rust processor when ENABLE_RUST_IMAGE_PROCESSOR=true
-      const result = await service.uploadAvatar(mockFile, 'user123');
+      const result = await service.uploadAvatar('user123', mockFile);
 
       expect(result).toBeDefined();
       expect(mockSupabaseStorage.upload).toHaveBeenCalled();
@@ -155,7 +155,7 @@ describe('StorageService WITHOUT Rust (Sharp only)', () => {
           provide: ConfigService,
           useValue: {
             get: jest.fn((key: string) => {
-              const config = {
+              const config: Record<string, string> = {
                 SUPABASE_URL: 'https://test.supabase.co',
                 SUPABASE_KEY: 'test-key',
                 SUPABASE_STORAGE_BUCKET: 'test-bucket',

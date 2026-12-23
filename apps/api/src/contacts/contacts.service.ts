@@ -31,7 +31,7 @@ export class ContactsService {
   }
 
   async create(dto: CreateContactDto) {
-    const { error } = await this.client.from('contacts').insert({
+    const insertData: any = {
       full_name: dto.full_name,
       email: dto.email,
       topic: dto.topic || 'Khác',
@@ -40,7 +40,8 @@ export class ContactsService {
       ...(this.config?.get('LEGAL_CONSENT_ENFORCED') === 'true'
         ? { legal_acceptance: dto.legal_acceptance }
         : {}),
-    });
+    };
+    const { error } = await this.client.from('contacts').insert(insertData);
 
     if (error) {
       this.logger.error('CONTACT_SAVE_FAILED');

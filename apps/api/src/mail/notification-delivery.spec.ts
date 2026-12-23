@@ -20,7 +20,7 @@ import { MailService } from './mail.service';
 import type { IntegrationOutboxRow } from '../integrations/integration-database.types';
 
 const id = '00000000-0000-4000-8000-000000000001';
-const row = {
+const row: IntegrationOutboxRow = {
   id,
   provider: 'resend',
   environment: 'mock',
@@ -31,7 +31,7 @@ const row = {
   version: 2,
   dedupe_key: 'fixture-key',
   payload: { orderId: id },
-} as IntegrationOutboxRow;
+} as any;
 const mail = {
   to: 'customer@example.invalid',
   subject: 'Synthetic notice',
@@ -45,7 +45,7 @@ function setup(
     NODE_ENV: 'test',
   },
 ) {
-  const config = new ConfigService(values),
+  const config = new ConfigService(values as any),
     registry = loadIntegrationRegistry(config);
   const repo = {
     capture: jest.fn().mockResolvedValue({
@@ -112,7 +112,7 @@ describe('notification outbox policy/worker and SMTP compatibility', () => {
       NODE_ENV: 'test',
       INTEGRATIONS_ENV: 'staging',
     },
-  ])('blocks capture/send for policy %j', async (values) => {
+  ])('blocks capture/send for policy %j', async (values: Record<string, string>) => {
     const { service, repo, simulate, usage } = setup(values);
     await expect(service.capture(id, 'payment_success')).rejects.toThrow(
       'NOT_EXECUTABLE',

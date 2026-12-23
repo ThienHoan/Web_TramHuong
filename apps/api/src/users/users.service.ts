@@ -163,7 +163,8 @@ export class UsersService {
       }
     }
     if (!Object.keys(safeData).length) return { success: true };
-    const { error } = await client.from('users').update(safeData).eq('id', id);
+    const updateData: any = safeData;
+    const { error } = await client.from('users').update(updateData).eq('id', id);
 
     if (error) {
       console.error('Update Profile Error:', error);

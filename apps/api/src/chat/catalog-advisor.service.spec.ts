@@ -6,7 +6,7 @@ import { IntegrationExecutor } from '../integrations/integration-executor';
 import { loadIntegrationRegistry } from '../integrations/integrations.config';
 import type { CatalogSearchRepository } from '../products/catalog-search.repository';
 
-const product = {
+const product: any = {
   id: 'sku-1',
   slug: 'vong-tay-tram',
   price: 200000,
@@ -29,7 +29,7 @@ function setup(
     signal: AbortSignal,
   ) => Promise<unknown>,
 ) {
-  const config = new ConfigService(values),
+  const config = new ConfigService(values as any),
     registry = loadIntegrationRegistry(config);
   const findAll = jest.fn().mockResolvedValue({ data });
   const executor = new IntegrationExecutor(registry, { readRetries: 0 });
@@ -201,7 +201,7 @@ describe('grounded catalog advisor and keyword baseline', () => {
     { FEATURE_GEMINI_ADVISOR_ENABLED: 'true', NODE_ENV: 'production' },
   ])(
     'uses catalog fallback without model execution for policy %j',
-    async (values) => {
+    async (values: Record<string, string>) => {
       const select = jest.fn().mockResolvedValue(['sku-1']);
       const { service } = setup(values, [product], select);
       expect((await service.advise(input)).source).toBe('catalog');

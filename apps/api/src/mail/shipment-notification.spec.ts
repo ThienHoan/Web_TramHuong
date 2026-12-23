@@ -13,7 +13,7 @@ const mail: ShipmentNotificationMail = {
   template: 'shipment-status',
   context: { id, trackingCode: 'FIXTURE_1', status: 'DELIVERED' },
 };
-const row = {
+const row: IntegrationOutboxRow = {
   id,
   provider: 'resend',
   environment: 'mock',
@@ -23,7 +23,7 @@ const row = {
   lease_token: id,
   version: 2,
   payload: { orderId: id, status: 'DELIVERED' },
-} as IntegrationOutboxRow;
+} as any;
 function make(
   result: unknown = { data: { source: 'mock', mail }, error: null },
 ) {

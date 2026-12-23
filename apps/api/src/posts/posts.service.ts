@@ -95,13 +95,15 @@ export class PostsService {
     if (!dto.slug) throw new BadRequestException('POST_SLUG_REQUIRED');
     if (!dto.title) throw new BadRequestException('POST_TITLE_REQUIRED');
 
+    const insertData: any = {
+      ...dto,
+      published_at:
+        dto.status === PostStatus.PUBLISHED ? new Date().toISOString() : null,
+    };
+
     const { data, error } = await this.client
       .from('posts')
-      .insert({
-        ...dto,
-        published_at:
-          dto.status === PostStatus.PUBLISHED ? new Date().toISOString() : null,
-      })
+      .insert(insertData)
       .select()
       .single();
 
@@ -137,15 +139,17 @@ export class PostsService {
         );
       }
     }
+    const updateData: any = {
+      ...dto,
+      ...(dto.status === PostStatus.PUBLISHED && !current.published_at
+        ? { published_at: new Date().toISOString() }
+        : {}),
+      updated_at: new Date().toISOString(),
+    };
+
     const { data, error } = await this.client
       .from('posts')
-      .update({
-        ...dto,
-        ...(dto.status === PostStatus.PUBLISHED && !current.published_at
-          ? { published_at: new Date().toISOString() }
-          : {}),
-        updated_at: new Date().toISOString(),
-      })
+      .update(updateData)
       .eq('id', id)
       .select()
       .single();

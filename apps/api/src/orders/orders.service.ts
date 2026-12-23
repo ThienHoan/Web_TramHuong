@@ -865,13 +865,14 @@ export class OrdersService {
     const nextStatus = ['PENDING', 'AWAITING_PAYMENT'].includes(order.status)
       ? 'PAID'
       : order.status;
+    const updateData: any = {
+      payment_status: 'paid',
+      transaction_code: transactionCode,
+      status: nextStatus,
+    };
     const confirmed = await this.client
       .from('orders')
-      .update({
-        payment_status: 'paid',
-        transaction_code: transactionCode,
-        status: nextStatus,
-      })
+      .update(updateData)
       .eq('id', orderId)
       .eq('status', order.status)
       .eq('payment_status', order.payment_status)
