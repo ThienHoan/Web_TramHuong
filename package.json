@@ -1,0 +1,18 @@
+{
+  "name": "web-tramhuong",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tràm Hưng Web Application - Monorepo",
+  "scripts": {
+    "dev:api": "pnpm --filter @web-tramhuong/api dev",
+    "dev:web": "pnpm --filter @web-tramhuong/web dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test"
+  },
+  "engines": {
+    "node": ">=22",
+    "pnpm": ">=9"
+  },
+  "packageManager": "pnpm@11.5.1"
+}
