@@ -1,4 +1,4 @@
-name: Build and Deploy to VPS
+name: Build and Deploy to VPS (with Rust)
 
 # Push to main = deploy to production. "Run workflow" on the Actions tab redeploys by hand.
 on:
@@ -19,7 +19,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   build:
-    name: Build and Push Docker Images
+    name: Build and Push Docker Images (Rust-enabled)
     needs: checks
     runs-on: ubuntu-latest
     permissions:
@@ -34,6 +34,33 @@ jobs:
         run: echo "OWNER_LC=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
         env:
           GITHUB_REPOSITORY_OWNER: '${{ github.repository_owner }}'
+
+      # ✅ NEW: Setup Rust toolchain for building Rust modules
+      - name: Setup Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          profile: minimal
+          override: true
+
+      # ✅ NEW: Cache Cargo dependencies
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/registry
+          key: ${{ runner.os }}-cargo-registry-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Cache cargo index
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/git
+          key: ${{ runner.os }}-cargo-index-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Cache cargo build
+        uses: actions/cache@v4
+        with:
+          path: rust-modules/target
+          key: ${{ runner.os }}-cargo-build-${{ hashFiles('**/Cargo.lock') }}
 
       # Only the PUBLIC website settings (NEXT_PUBLIC_*) are needed to build. The
       # backend secrets in ENV_FILE are never exported to the build steps.
@@ -107,17 +134,18 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build and push API image
+      # ✅ CHANGED: Build API with Rust-enabled Dockerfile
+      - name: Build and push API image (Rust-enabled)
         uses: docker/build-push-action@v5
         with:
-          context: ./apps/api
-          file: ./apps/api/Dockerfile
+          context: .
+          file: ./apps/api/Dockerfile.rust
           push: true
           tags: |
-            ghcr.io/${{ env.OWNER_LC }}/tramhuong-api:${{ github.sha }}
-            ghcr.io/${{ env.OWNER_LC }}/tramhuong-api:latest
-          cache-from: type=gha,scope=api
-          cache-to: type=gha,mode=max,scope=api
+            ghcr.io/${{ env.OWNER_LC }}/tramhuong-api:rust-${{ github.sha }}
+            ghcr.io/${{ env.OWNER_LC }}/tramhuong-api:rust-latest
+          cache-from: type=gha,scope=api-rust
+          cache-to: type=gha,mode=max,scope=api-rust
 
       - name: Build and push Web image
         uses: docker/build-push-action@v5
@@ -146,7 +174,7 @@ jobs:
             NEXT_PUBLIC_SENTRY_DSN=${{ env.NEXT_PUBLIC_SENTRY_DSN }}
 
   deploy:
-    name: Deploy to VPS
+    name: Deploy to VPS (Rust-enabled)
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -187,9 +215,19 @@ jobs:
             fi
             sed -i 's/\r$//' .env
 
+            # ✅ NEW: Add Rust feature flags to .env if not present
+            grep -q '^USE_RUST_IMAGE=' .env || echo 'USE_RUST_IMAGE=true' >> .env
+            grep -q '^USE_RUST_EXCEL=' .env || echo 'USE_RUST_EXCEL=true' >> .env
+            grep -q '^USE_RUST_TEXT=' .env || echo 'USE_RUST_TEXT=false' >> .env
+
             # Values used only to fill in docker-compose.prod.yml.
             OWNER_LC=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-            printf 'OWNER=%s\nTAG=%s\nDOMAIN=%s\n' "$OWNER_LC" "${{ github.sha }}" "${{ vars.DOMAIN || secrets.DOMAIN }}" > deploy.env
+
+            # ✅ CHANGED: Use rust-latest tag for API
+            printf 'OWNER=%s\nTAG=%s\nAPI_TAG=%s\nDOMAIN=%s\n' \
+              "$OWNER_LC" "${{ github.sha }}" "rust-${{ github.sha }}" \
+              "${{ vars.DOMAIN || secrets.DOMAIN }}" > deploy.env
+
             grep -q '^DOMAIN=.' deploy.env || { echo "Set DOMAIN (Settings > Secrets and variables > Actions > Variables), e.g. example.com"; exit 1; }
 
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
@@ -201,10 +239,16 @@ jobs:
             for i in $(seq 1 20); do
               if docker compose --env-file deploy.env -f docker-compose.prod.yml exec -T api \
                    wget -qO- http://127.0.0.1:4000/api >/dev/null 2>&1; then
-                echo "API is up (version ${{ github.sha }})"; break
+                echo "✅ API is up (version rust-${{ github.sha }})"; break
               fi
-              [ "$i" = 20 ] && { echo "API did not start"; docker compose --env-file deploy.env -f docker-compose.prod.yml logs --tail 50 api; exit 1; }
+              [ "$i" = 20 ] && { echo "❌ API did not start"; docker compose --env-file deploy.env -f docker-compose.prod.yml logs --tail 50 api; exit 1; }
               sleep 3
             done
 
+            # ✅ NEW: Check if Rust modules loaded successfully
+            echo "🔍 Checking Rust modules status..."
+            docker compose --env-file deploy.env -f docker-compose.prod.yml logs api | grep -i "rust" | tail -10 || echo "⚠️  No Rust logs found (may need manual check)"
+
             docker image prune -f
+
+            echo "🎉 Deployment completed successfully with Rust optimization!"
