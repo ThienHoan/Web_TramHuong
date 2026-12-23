@@ -1,8 +1,23 @@
 packages:
   - 'apps/*'
   - 'rust-modules/*'
+
 allowBuilds:
   '@parcel/watcher': true
   '@swc/core': true
   msw: true
   sharp: true
+
+overrides:
+  # API overrides
+  multer: ^2.5.0
+  'ws@^8': ^8.23.0
+  'minimatch@^9': ^9.0.7
+  'cross-spawn@^7': ^7.1.1
+  'unzipper@<0.12.5': ^0.12.5
+  # Web overrides
+  'browserslist@^4': ^4.28.7
+  'baseline-browser-mapping@^2': ^2.11.0
+  '@babel/core@^7': ^7.29.1
+  sharp: 0.34.5
+  'rollup@^4': 4.70.0

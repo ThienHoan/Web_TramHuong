@@ -133,14 +133,5 @@
     "setupFiles": [
       "<rootDir>/../test/no-external-fetch.cjs"
     ]
-  },
-  "pnpm": {
-    "overrides": {
-      "multer": "^2.5.0",
-      "ws@^8": "^8.23.0",
-      "minimatch@^9": "^9.0.7",
-      "cross-spawn@^7": "^7.1.1",
-      "unzipper@<0.12.5": "^0.12.5"
-    }
   }
 }
