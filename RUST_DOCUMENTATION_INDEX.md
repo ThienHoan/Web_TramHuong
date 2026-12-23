@@ -62,27 +62,33 @@ Bạn cần deploy lên VPS:
    - 🎯 Two deployment options
    - ✅ Verification checklist
 
-2. **Quick deploy:** [`VPS_RUST_QUICK_START.md`](VPS_RUST_QUICK_START.md)
+2. **Environment setup:** [`ENVIRONMENT_VARIABLES_GUIDE.md`](ENVIRONMENT_VARIABLES_GUIDE.md)
+   - ⏱️ 5 phút đọc
+   - ⚙️ Which .env variables to add
+   - 📍 Where to change them (VPS/local)
+   - 🔍 How to verify they work
+
+3. **Quick deploy:** [`VPS_RUST_QUICK_START.md`](VPS_RUST_QUICK_START.md)
    - ⏱️ 5 phút đọc
    - ⚡ TL;DR deployment commands
    - 🔍 How to verify Rust is working
    - 🐛 Quick troubleshooting
 
-3. **Detailed guide:** [`VPS_RUST_DEPLOYMENT_GUIDE.md`](VPS_RUST_DEPLOYMENT_GUIDE.md)
+4. **Detailed guide:** [`VPS_RUST_DEPLOYMENT_GUIDE.md`](VPS_RUST_DEPLOYMENT_GUIDE.md)
    - ⏱️ 20 phút đọc
    - 🐳 Dockerfile explained line-by-line
    - ⚙️ Environment variables setup
    - 🔧 GitHub Actions configuration
    - 📝 Two deployment options detailed
 
-4. **Before deploy:** [`VPS_DEPLOYMENT_CHECKLIST.md`](VPS_DEPLOYMENT_CHECKLIST.md)
+5. **Before deploy:** [`VPS_DEPLOYMENT_CHECKLIST.md`](VPS_DEPLOYMENT_CHECKLIST.md)
    - ⏱️ 15 phút đọc
    - ✅ 6 phases deployment checklist
    - 📊 Success criteria
    - 🔄 Rollback plans
    - 📈 Performance monitoring
 
-5. **Helper script:** [`deploy-with-rust.sh`](deploy-with-rust.sh)
+6. **Helper script:** [`deploy-with-rust.sh`](deploy-with-rust.sh)
    - 🛠️ Automation script
    - Commands: build, test, deploy, rollback, status
 
@@ -129,6 +135,7 @@ Bạn tò mò về frontend optimization:
 | [`VPS_RUST_QUICK_START.md`](VPS_RUST_QUICK_START.md) | 306 | 5 min | DevOps | Quick reference |
 | [`VPS_RUST_DEPLOYMENT_GUIDE.md`](VPS_RUST_DEPLOYMENT_GUIDE.md) | 517 | 20 min | DevOps | Complete guide |
 | [`VPS_DEPLOYMENT_CHECKLIST.md`](VPS_DEPLOYMENT_CHECKLIST.md) | 612 | 15 min | DevOps | Step-by-step checklist |
+| [`ENVIRONMENT_VARIABLES_GUIDE.md`](ENVIRONMENT_VARIABLES_GUIDE.md) | 378 | 5 min | DevOps | .env configuration |
 
 ### 🔮 Future Planning
 
@@ -160,6 +167,9 @@ Bạn tò mò về frontend optimization:
 **"Tôi muốn thấy kết quả trực quan"**  
 → [`RUST_BEFORE_AFTER_COMPARISON.md`](RUST_BEFORE_AFTER_COMPARISON.md)
 
+**"Tôi cần biết sửa .env ở đâu"**  
+→ [`ENVIRONMENT_VARIABLES_GUIDE.md`](ENVIRONMENT_VARIABLES_GUIDE.md)
+
 **"Tôi muốn deploy lên production"**  
 → [`VPS_RUST_QUICK_START.md`](VPS_RUST_QUICK_START.md) → [`VPS_DEPLOYMENT_CHECKLIST.md`](VPS_DEPLOYMENT_CHECKLIST.md)
 
@@ -183,15 +193,15 @@ Bạn tò mò về frontend optimization:
 ## 📊 Documentation Stats
 
 ```
-Total Documents:        10 files
-Total Lines:         3,312 lines
-Total Reading Time:    ~112 minutes (1h 52min)
-Total Size:          ~180 KB
+Total Documents:        11 files
+Total Lines:         3,690 lines
+Total Reading Time:    ~117 minutes (1h 57min)
+Total Size:          ~195 KB
 
 Breakdown by Category:
 ├─ Executive Summaries:     712 lines (2 docs)
 ├─ Technical Details:     1,314 lines (3 docs)
-├─ Deployment Guides:     1,435 lines (3 docs)
+├─ Deployment Guides:     1,813 lines (4 docs)
 └─ Future Planning:         563 lines (3 docs)
 ```
 
