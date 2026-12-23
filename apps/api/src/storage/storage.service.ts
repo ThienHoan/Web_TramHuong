@@ -134,9 +134,10 @@ export class StorageService {
         buffer = processor.toWebp({ quality: 82 });
 
         this.logger.debug('✅ Rust processing successful');
-      } catch (err) {
+      } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : 'Unknown error';
         this.logger.warn(
-          `⚠️ Rust processing failed, falling back to Sharp: ${err.message}`,
+          `⚠️ Rust processing failed, falling back to Sharp: ${errorMessage}`,
         );
 
         // Fallback to Sharp
@@ -279,9 +280,10 @@ export class StorageService {
         thumbnail = thumbProcessor.toWebp({ quality: 78 });
 
         this.logger.debug('✅ Rust processing successful');
-      } catch (err) {
+      } catch (err: unknown) {
+        const errorMessage = err instanceof Error ? err.message : 'Unknown error';
         this.logger.warn(
-          `⚠️ Rust processing failed, falling back to Sharp: ${err.message}`,
+          `⚠️ Rust processing failed, falling back to Sharp: ${errorMessage}`,
         );
 
         // Fallback to Sharp

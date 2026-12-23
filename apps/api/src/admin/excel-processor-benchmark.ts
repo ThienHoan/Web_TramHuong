@@ -45,17 +45,16 @@ async function benchmarkParsing(): Promise<BenchmarkResult> {
   // Benchmark ExcelJS
   const exceljsStart = Date.now();
   const excelWorkbook = new Workbook();
-  await excelWorkbook.xlsx.load(buffer as any);
+  await excelWorkbook.xlsx.load(buffer);
   const excelSheet = excelWorkbook.worksheets[0];
-  let excelRowCount = 0;
   excelSheet.eachRow(() => {
-    excelRowCount++;
+    // Count rows for benchmarking
   });
   const exceljsTime = Date.now() - exceljsStart;
 
   // Benchmark Rust
   const rustStart = Date.now();
-  const rustData = await rustProcessor.parseExcel(buffer, 'Products');
+  await rustProcessor.parseExcel(buffer, 'Products');
   const rustTime = Date.now() - rustStart;
 
   return {

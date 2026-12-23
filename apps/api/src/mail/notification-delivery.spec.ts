@@ -31,7 +31,11 @@ const row: IntegrationOutboxRow = {
   version: 2,
   dedupe_key: 'fixture-key',
   payload: { orderId: id },
-} as any;
+  created_at: new Date().toISOString(),
+  claimed_at: new Date().toISOString(),
+  claimed_until: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+};
 const mail = {
   to: 'customer@example.invalid',
   subject: 'Synthetic notice',
@@ -45,7 +49,7 @@ function setup(
     NODE_ENV: 'test',
   },
 ) {
-  const config = new ConfigService(values as any),
+  const config = new ConfigService(values),
     registry = loadIntegrationRegistry(config);
   const repo = {
     capture: jest.fn().mockResolvedValue({

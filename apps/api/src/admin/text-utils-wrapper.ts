@@ -13,6 +13,7 @@ let rustModule: typeof import('../../../../rust-modules/text-utils/index.js') | 
 // Try to load Rust module
 if (USE_RUST) {
   try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unsafe-assignment
     rustModule = require('../../../../rust-modules/text-utils/index.js');
     console.log('[TextUtils] Using Rust implementation');
   } catch (error) {

@@ -29,7 +29,7 @@ function setup(
     signal: AbortSignal,
   ) => Promise<unknown>,
 ) {
-  const config = new ConfigService(values as any),
+  const config = new ConfigService(values),
     registry = loadIntegrationRegistry(config);
   const findAll = jest.fn().mockResolvedValue({ data });
   const executor = new IntegrationExecutor(registry, { readRetries: 0 });
@@ -146,17 +146,20 @@ describe('grounded catalog advisor and keyword baseline', () => {
     });
     expect(result.recommendations).toHaveLength(1);
     expect(findAll).toHaveBeenCalledTimes(2);
-    expect(select.mock.calls[0][0]).toEqual([
+
+    // Type-safe access to mock calls
+    const selectCalls = select.mock.calls;
+    expect(selectCalls[0][0]).toEqual([
       {
-        id: product.id,
-        title: product.translation.title,
-        slug: product.slug,
+        id: (product as { id: string }).id,
+        title: (product as { translation: { title: string } }).translation.title,
+        slug: (product as { slug: string }).slug,
         price: 180000,
         quantity: 2,
       },
     ]);
-    expect(JSON.stringify(select.mock.calls)).not.toContain(input.query);
-    expect(JSON.stringify(select.mock.calls)).not.toContain('description');
+    expect(JSON.stringify(selectCalls)).not.toContain(input.query);
+    expect(JSON.stringify(selectCalls)).not.toContain('description');
   });
 
   it('drops a product unpublished while the mock was selecting it', async () => {

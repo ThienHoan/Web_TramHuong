@@ -23,7 +23,12 @@ const row: IntegrationOutboxRow = {
   lease_token: id,
   version: 2,
   payload: { orderId: id, status: 'DELIVERED' },
-} as any;
+  dedupe_key: 'fixture-key',
+  created_at: new Date().toISOString(),
+  claimed_at: new Date().toISOString(),
+  claimed_until: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+};
 function make(
   result: unknown = { data: { source: 'mock', mail }, error: null },
 ) {

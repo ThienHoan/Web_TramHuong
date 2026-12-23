@@ -18,6 +18,7 @@ let rustProcessor: typeof import('../../../../rust-modules/excel-processor') | n
 
 try {
   if (USE_RUST_PROCESSOR) {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-unsafe-assignment
     rustProcessor = require('../../../../rust-modules/excel-processor');
     console.log('[Excel] Using Rust processor (10-30x faster)');
   } else {
@@ -92,7 +93,7 @@ export async function parseExcel(
 
   // Fallback to ExcelJS
   const workbook = new Workbook();
-  await workbook.xlsx.load(buffer as any);
+  await workbook.xlsx.load(buffer);
 
   const sheet = sheetName
     ? workbook.getWorksheet(sheetName)
@@ -152,7 +153,7 @@ export async function getExcelMetadata(
 
   // Fallback to ExcelJS
   const workbook = new Workbook();
-  await workbook.xlsx.load(buffer as any);
+  await workbook.xlsx.load(buffer);
 
   return {
     sheetCount: workbook.worksheets.length,
@@ -306,16 +307,16 @@ function convertExcelJSCell(value: ExcelJSCellValue): CellValue {
 
     if ('hyperlink' in value) {
       return {
-        value: String(value.text || ''),
+        value: (value as { text?: unknown }).text ? String((value as { text: unknown }).text) : '',
         formula: null,
-        link: String(value.hyperlink),
+        link: String((value as { hyperlink: unknown }).hyperlink),
         number: null,
         isEmpty: false,
       };
     }
 
     if ('richText' in value) {
-      const text = value.richText
+      const text = (value as { richText: Array<{ text: string }> }).richText
         .map((part) => part.text)
         .join('')
         .trim();
