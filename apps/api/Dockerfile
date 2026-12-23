@@ -6,8 +6,8 @@ RUN apk add --no-cache libc6-compat
 
 WORKDIR /app
 
-# Pinned pnpm: the lockfile is format 9.0. Never "latest" (a new major can break builds).
-RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
+# Pinned pnpm: the lockfile is format 9.0 (pnpm 11.x). Never "latest" (a new major can break builds).
+RUN corepack enable && corepack prepare pnpm@11.5.1 --activate
 
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
