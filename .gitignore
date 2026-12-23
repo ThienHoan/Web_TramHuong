@@ -30,6 +30,20 @@ out/               # Next.js static export
 coverage/          # Test coverage
 dist/
 
+# Rust build artifacts
+rust-modules/target/
+rust-modules/**/target/
+**/*.rs.bk
+*.pdb
+*.dll.exp
+*.dll.lib
+
+# Rust test files
+rust-modules/**/test-*.xlsx
+rust-modules/**/test-*.csv
+rust-modules/**/test-*.txt
+rust-modules/**/*-test.*
+
 # IDE / editor configs
 .vscode/
 .idea/
