@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "image-processor",
     "excel-processor",
+    "text-utils",
 ]
 
 [workspace.dependencies]
