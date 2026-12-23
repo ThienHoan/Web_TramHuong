@@ -13,9 +13,6 @@ jobs:
   # Job 1: Quality Check for API
   api-check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./apps/api
 
     steps:
     - uses: actions/checkout@v4
@@ -23,22 +20,23 @@ jobs:
     - name: Install pnpm
       uses: pnpm/action-setup@v4
       with:
-        version: 9
+        version: 11
 
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
         node-version: 22
         cache: 'pnpm'
-        cache-dependency-path: './apps/api/pnpm-lock.yaml'
 
     - name: Install dependencies
-      run: pnpm install
+      run: pnpm install --frozen-lockfile
 
-    - name: Lint
+    - name: Lint API
+      working-directory: ./apps/api
       run: pnpm lint
 
-    - name: Build Check
+    - name: Build API
+      working-directory: ./apps/api
       run: pnpm build
 
     # TODO: Enable tests when ready
@@ -48,9 +46,6 @@ jobs:
   # Job 2: Quality Check for Web
   web-check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./apps/web
 
     steps:
     - uses: actions/checkout@v4
@@ -58,22 +53,23 @@ jobs:
     - name: Install pnpm
       uses: pnpm/action-setup@v4
       with:
-        version: 9
+        version: 11
 
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
         node-version: 22
         cache: 'pnpm'
-        cache-dependency-path: './apps/web/pnpm-lock.yaml'
 
     - name: Install dependencies
-      run: pnpm install
+      run: pnpm install --frozen-lockfile
 
-    - name: Lint
+    - name: Lint Web
+      working-directory: ./apps/web
       run: pnpm lint
 
-    - name: Build Check
+    - name: Build Web
+      working-directory: ./apps/web
       run: pnpm build
 
   # Job 3: Docker Build Test
