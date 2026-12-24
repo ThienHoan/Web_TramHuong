@@ -17,9 +17,9 @@ import { Link } from "@/i18n/routing";
 import { useSeasonalTheme } from "@/hooks/useSeasonalTheme";
 
 const SEASONAL_HERO_PHOTOS: Record<string, string> = {
-  tet: "/photos/hero-tet.jpg",
-  christmas: "/photos/hero-christmas.jpg",
-  "mid-autumn": "/photos/hero-mid-autumn.jpg",
+  tet: "/photos/hero-tet.webp",
+  christmas: "/photos/hero-christmas.webp",
+  "mid-autumn": "/photos/hero-mid-autumn.webp",
 };
 
 export default function HomeHero({ locale = "vi" }: { locale?: "vi" | "en" }) {
