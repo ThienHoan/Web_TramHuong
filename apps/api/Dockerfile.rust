@@ -3,6 +3,9 @@
 # ====================
 FROM rust:1.83-bullseye AS rust-builder
 
+# Upgrade toolchain to stable so Cargo supports edition2024 crates while keeping Bullseye (glibc 2.31)
+RUN rustup toolchain install stable --profile minimal && rustup default stable
+
 WORKDIR /app
 
 # Copy only Rust workspace files for caching
