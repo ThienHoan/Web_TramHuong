@@ -27,9 +27,7 @@ pub fn has_safe_raster_signature(buffer: Buffer) -> bool {
         && buffer[7] == 0x0A;
 
     // WebP magic bytes: RIFF....WEBP
-    let is_webp = buffer.len() >= 12
-        && buffer[0..4] == *b"RIFF"
-        && buffer[8..12] == *b"WEBP";
+    let is_webp = buffer.len() >= 12 && buffer[0..4] == *b"RIFF" && buffer[8..12] == *b"WEBP";
 
     is_jpeg || is_png || is_webp
 }
@@ -90,18 +88,14 @@ impl ImageProcessor {
         match img_result {
             Ok(img) => {
                 // Detect original format
-                let format = image::guess_format(&buffer)
-                    .unwrap_or(ImageFormat::Png);
+                let format = image::guess_format(&buffer).unwrap_or(ImageFormat::Png);
 
                 Ok(Self {
                     image: img,
                     original_format: format,
                 })
             }
-            Err(e) => Err(Error::from_reason(format!(
-                "Failed to load image: {}",
-                e
-            ))),
+            Err(e) => Err(Error::from_reason(format!("Failed to load image: {}", e))),
         }
     }
 
@@ -135,7 +129,12 @@ impl ImageProcessor {
 
     /// Resize image
     #[napi]
-    pub fn resize(&mut self, width: u32, height: u32, options: Option<ResizeOptions>) -> Result<()> {
+    pub fn resize(
+        &mut self,
+        width: u32,
+        height: u32,
+        options: Option<ResizeOptions>,
+    ) -> Result<()> {
         let opts = options.unwrap_or(ResizeOptions {
             fit: Some(ResizeFit::Inside),
             without_enlargement: Some(false),
@@ -159,7 +158,8 @@ impl ImageProcessor {
             }
             ResizeFit::Cover => {
                 // Fill the dimensions, maintain aspect ratio, may crop
-                self.image.resize_to_fill(width, height, FilterType::Lanczos3)
+                self.image
+                    .resize_to_fill(width, height, FilterType::Lanczos3)
             }
             ResizeFit::Fill => {
                 // Exact dimensions, ignore aspect ratio
