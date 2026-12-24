@@ -12,6 +12,9 @@ RUN corepack enable && corepack prepare pnpm@11.5.1 --activate
 # Copy manifest files
 COPY package.json pnpm-lock.yaml ./
 
+# Configure allowBuilds for pnpm 11 standalone Docker build (mirrors root pnpm-workspace.yaml)
+RUN printf "packages:\n  - '.'\nallowBuilds:\n  '@parcel/watcher': true\n  '@swc/core': true\n  msw: true\n  sharp: true\n  unrs-resolver: false\n" > pnpm-workspace.yaml
+
 # Install dependencies
 RUN pnpm install --frozen-lockfile
 
