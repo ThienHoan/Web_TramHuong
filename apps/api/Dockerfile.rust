@@ -1,10 +1,12 @@
 # ====================
 # Rust Build Stage
 # ====================
-FROM rust:1.83-bullseye AS rust-builder
+FROM rust:alpine AS rust-builder
 
-# Upgrade toolchain to stable so Cargo supports edition2024 crates while keeping Bullseye (glibc 2.31)
-RUN rustup toolchain install stable --profile minimal && rustup default stable
+RUN apk add --no-cache musl-dev build-base
+
+# musl targets default to crt-static; disable it so cdylib (.node) builds dynamically
+ENV RUSTFLAGS="-C target-feature=-crt-static"
 
 WORKDIR /app
 
@@ -19,8 +21,8 @@ WORKDIR /app/rust-modules
 RUN cargo build --release && \
     ARCH=$(uname -m) && \
     case "$ARCH" in \
-      x86_64) NAPI_ARCH="linux-x64-gnu" ;; \
-      aarch64|arm64) NAPI_ARCH="linux-arm64-gnu" ;; \
+      x86_64) NAPI_ARCH="linux-x64-musl" ;; \
+      aarch64|arm64) NAPI_ARCH="linux-arm64-musl" ;; \
       *) echo "Unsupported arch: $ARCH" && exit 1 ;; \
     esac && \
     cp target/release/libimage_processor.so "image-processor/image-processor.${NAPI_ARCH}.node" && \
@@ -30,12 +32,9 @@ RUN cargo build --release && \
 # ====================
 # Node.js Build Stage
 # ====================
-FROM node:22-bullseye AS builder
+FROM node:22-alpine AS builder
 
-# Install minimal system dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libc6 \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache libc6-compat
 
 WORKDIR /app
 
@@ -87,20 +86,11 @@ RUN pnpm build
 # ====================
 # Production Stage
 # ====================
-# Keep sharp at 0.34.x: from 0.35 its Alpine x64 binary refuses CPUs without
-# x86-64-v2, and the production VPS is one of them (the API crashes at startup).
-# Using bullseye-slim instead of alpine to support Rust native modules.
-FROM node:22-bullseye-slim AS runner
+# Keep sharp at 0.34.x: on Alpine (linuxmusl-x64) sharp 0.34.5 runs on CPUs without x86-64-v2,
+# whereas glibc sharp 0.34.5 (and Alpine sharp 0.35+) requires x86-64-v2 which the VPS lacks.
+FROM node:22-alpine AS runner
 
 WORKDIR /app
-
-# Install runtime dependencies for Rust modules
-# libc6: Standard C library required by Rust binaries
-# libgcc-s1: GCC support library required by Rust binaries
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libc6 \
-    libgcc-s1 \
-    && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production
 
