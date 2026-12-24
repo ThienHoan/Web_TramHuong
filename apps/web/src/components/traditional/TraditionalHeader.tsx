@@ -57,8 +57,9 @@ export default function TraditionalHeader() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const nextLocale = locale === "en" ? "vi" : "en";
+
   const toggleLocale = () => {
-    const nextLocale = locale === "en" ? "vi" : "en";
     router.replace(pathname, { locale: nextLocale });
   };
 
@@ -243,10 +244,10 @@ export default function TraditionalHeader() {
               {/* Language Switcher */}
               <button
                 onClick={toggleLocale}
-                aria-label="Chuyển ngôn ngữ"
+                aria-label={locale === "en" ? "Chuyển sang tiếng Việt" : "Switch to English"}
                 className="hidden sm:flex items-center justify-center h-8 w-8 rounded-full border border-trad-border-warm text-xs font-bold text-trad-text-muted hover:text-trad-primary hover:border-trad-primary transition-all uppercase"
               >
-                {locale}
+                {nextLocale}
               </button>
 
               {/* Mobile Menu Button - Optimized Hit Area */}
@@ -418,10 +419,11 @@ export default function TraditionalHeader() {
                   <span className="text-trad-text-muted text-sm">Ngôn ngữ</span>
                   <button
                     onClick={toggleLocale}
+                    aria-label={locale === "en" ? "Chuyển sang tiếng Việt" : "Switch to English"}
                     className="flex items-center gap-2 text-trad-primary font-bold uppercase border border-trad-primary px-3 py-1 rounded-full text-xs"
                   >
                     <AppIcon name="language" className="text-[16px]" />{" "}
-                    {locale}
+                    {nextLocale}
                   </button>
                 </div>
               </div>

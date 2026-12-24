@@ -11,6 +11,7 @@ export default function ZenHeader({ locale }: { locale: string }) {
     const pathname = usePathname();
     const [menuOpen, setMenuOpen] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const nextLocale = locale === 'en' ? 'vi' : 'en';
 
     if (/^\/admin(?:\/|$)/.test(pathname)) return null;
 
@@ -18,7 +19,7 @@ export default function ZenHeader({ locale }: { locale: string }) {
         <>
             <ZenSearchOverlay isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} locale={locale} theme="zen" />
             <nav className="tp-zen-header fixed w-full z-50 bg-zen-50/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-zen-200/50 dark:border-zinc-800 transition-colors duration-300">
-                <div className="max-w-[1920px] mx-auto px-6 lg:px-12 h-24 flex items-center justify-between">
+                <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12 h-16 sm:h-24 flex items-center justify-between">
                     <div className="flex items-center gap-12">
                         <Link href="/" className="tp-zen-brand font-serif uppercase font-light text-zen-900 dark:text-white">
                             <BrandLockup locale="en" />
@@ -52,8 +53,8 @@ export default function ZenHeader({ locale }: { locale: string }) {
 
                         <TraditionalCartDrawer />
 
-                        <Link href={pathname} locale="vi" className="text-xs uppercase tracking-widest font-light hover:text-zen-primary transition-colors border border-zen-200 dark:border-zinc-700 px-2 py-1 rounded-sm">
-                            VI
+                        <Link href={pathname} locale={nextLocale} className="text-xs uppercase tracking-widest font-light hover:text-zen-primary transition-colors border border-zen-200 dark:border-zinc-700 px-2 py-1 rounded-sm">
+                            {nextLocale.toUpperCase()}
                         </Link>
 
                         {/* Auth / Menu Logic */}

@@ -18,6 +18,8 @@ overrides:
 
 importers:
 
+  .: {}
+
   apps/api:
     dependencies:
       '@google/generative-ai':

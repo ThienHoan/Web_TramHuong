@@ -3,6 +3,10 @@
 @import "./editorial.css";
 
 /* SVG icon defaults; utility text sizes still control the migrated icons. */
+html,
+body {
+  overflow-x: clip;
+}
 @layer components {
   .app-icon { display: inline-block; flex-shrink: 0; vertical-align: -0.125em; font-size: 24px; }
 }

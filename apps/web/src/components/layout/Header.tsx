@@ -2,6 +2,7 @@
 'use client';
 
 import { Link, usePathname } from '@/i18n/routing';
+import { useLocale } from 'next-intl';
 import { useAuth } from '../providers/AuthProvider';
 import { useCart } from '../providers/CartProvider';
 import { useState } from 'react';
@@ -12,6 +13,8 @@ export default function Header() {
     const { user, role, profile, signOut } = useAuth();
     const { count } = useCart();
     const pathname = usePathname();
+    const locale = useLocale();
+    const nextLocale = locale === 'en' ? 'vi' : 'en';
     const [menuOpen, setMenuOpen] = useState(false);
 
     // Check if we are on the homepage
@@ -87,8 +90,8 @@ export default function Header() {
                     )}
 
                     {/* Lang Switcher (Strict Theme Coupling) */}
-                    <Link href={pathname} locale="vi" className={`text-xs opacity-50 hover:opacity-100 uppercase font-bold border ${isHome ? 'border-zen-900/30' : 'border-white/30'} px-2 py-1 rounded-md`}>
-                        VI
+                    <Link href={pathname} locale={nextLocale} className={`text-xs opacity-50 hover:opacity-100 uppercase font-bold border ${isHome ? 'border-zen-900/30' : 'border-white/30'} px-2 py-1 rounded-md`}>
+                        {nextLocale.toUpperCase()}
                     </Link>
                 </div>
             </div>

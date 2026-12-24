@@ -1039,11 +1039,14 @@
   }
 }
 @media (max-width: 767px) {
+  .tp-zen-hero {
+    padding-top: 64px;
+  }
   .tp-zen-brand {
-    font-size: 18px;
+    font-size: 16px;
   }
   .tp-zen-actions {
-    gap: 15px;
+    gap: 8px;
   }
   .tp-container {
     width: calc(100% - 40px);
