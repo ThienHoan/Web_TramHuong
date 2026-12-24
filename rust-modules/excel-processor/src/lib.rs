@@ -58,7 +58,7 @@ pub fn parse_excel(buffer: JsBuffer, sheet_name: Option<String>) -> Result<Works
     let range = if let Some(name) = sheet_name.as_ref() {
         workbook
             .worksheet_range(name)
-            .or_else(|_| Err(Error::from_reason(format!("Sheet '{}' not found", name))))?
+            .map_err(|_| Error::from_reason(format!("Sheet '{}' not found", name)))?
     } else {
         let sheet_names = workbook.sheet_names();
         if sheet_names.is_empty() {

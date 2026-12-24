@@ -9,10 +9,20 @@ WORKDIR /app
 COPY rust-modules/Cargo.toml rust-modules/Cargo.lock ./rust-modules/
 COPY rust-modules/image-processor ./rust-modules/image-processor
 COPY rust-modules/excel-processor ./rust-modules/excel-processor
+COPY rust-modules/text-utils ./rust-modules/text-utils
 
-# Build Rust modules in release mode
+# Build Rust modules in release mode and place .node bindings where napi-rs index.js expects them
 WORKDIR /app/rust-modules
-RUN cargo build --release
+RUN cargo build --release && \
+    ARCH=$(uname -m) && \
+    case "$ARCH" in \
+      x86_64) NAPI_ARCH="linux-x64-gnu" ;; \
+      aarch64|arm64) NAPI_ARCH="linux-arm64-gnu" ;; \
+      *) echo "Unsupported arch: $ARCH" && exit 1 ;; \
+    esac && \
+    cp target/release/libimage_processor.so "image-processor/image-processor.${NAPI_ARCH}.node" && \
+    cp target/release/libexcel_processor.so "excel-processor/excel-processor.${NAPI_ARCH}.node" && \
+    cp target/release/libtext_utils.so "text-utils/text-utils.${NAPI_ARCH}.node"
 
 # ====================
 # Node.js Build Stage
@@ -37,10 +47,12 @@ COPY apps/api/package.json ./apps/api/
 RUN pnpm install --frozen-lockfile
 
 # Copy Rust compiled .node binaries from rust-builder stage
-COPY --from=rust-builder /app/rust-modules/image-processor/target/release/*.node \
+COPY --from=rust-builder /app/rust-modules/image-processor/*.node \
     ./rust-modules/image-processor/
-COPY --from=rust-builder /app/rust-modules/excel-processor/target/release/*.node \
+COPY --from=rust-builder /app/rust-modules/excel-processor/*.node \
     ./rust-modules/excel-processor/
+COPY --from=rust-builder /app/rust-modules/text-utils/*.node \
+    ./rust-modules/text-utils/
 
 # Copy Rust module metadata (package.json, index.js, index.ts, type definitions)
 COPY rust-modules/image-processor/package.json \
@@ -52,6 +64,10 @@ COPY rust-modules/excel-processor/package.json \
     rust-modules/excel-processor/index.js \
     rust-modules/excel-processor/index.d.ts \
     ./rust-modules/excel-processor/
+COPY rust-modules/text-utils/package.json \
+    rust-modules/text-utils/index.js \
+    rust-modules/text-utils/index.d.ts \
+    ./rust-modules/text-utils/
 
 # Copy application source
 COPY apps/api ./apps/api
@@ -80,7 +96,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 ENV NODE_ENV=production
 
-RUN corepack enable && corepack prepare pnpm@9.15.9 --activate
+RUN corepack enable && corepack prepare pnpm@11.5.1 --activate
 
 # Copy workspace package files
 COPY package.json pnpm-lock.yaml ./
@@ -97,7 +113,7 @@ COPY --from=builder /app/apps/api/dist ./dist
 
 # Copy Rust modules (.node binaries + metadata)
 # image-processor module
-COPY --from=rust-builder /app/rust-modules/image-processor/target/release/*.node \
+COPY --from=rust-builder /app/rust-modules/image-processor/*.node \
     ./rust-modules/image-processor/
 COPY --from=builder /app/rust-modules/image-processor/package.json \
     ./rust-modules/image-processor/
@@ -107,12 +123,22 @@ COPY --from=builder /app/rust-modules/image-processor/index.ts \
     ./rust-modules/image-processor/
 
 # excel-processor module
-COPY --from=rust-builder /app/rust-modules/excel-processor/target/release/*.node \
+COPY --from=rust-builder /app/rust-modules/excel-processor/*.node \
     ./rust-modules/excel-processor/
 COPY --from=builder /app/rust-modules/excel-processor/package.json \
     ./rust-modules/excel-processor/
 COPY --from=builder /app/rust-modules/excel-processor/index.js \
     ./rust-modules/excel-processor/
+
+# text-utils module
+COPY --from=rust-builder /app/rust-modules/text-utils/*.node \
+    ./rust-modules/text-utils/
+COPY --from=builder /app/rust-modules/text-utils/package.json \
+    ./rust-modules/text-utils/
+COPY --from=builder /app/rust-modules/text-utils/index.js \
+    ./rust-modules/text-utils/
+COPY --from=builder /app/rust-modules/text-utils/index.d.ts \
+    ./rust-modules/text-utils/
 
 # Do not run the API as root.
 USER node
