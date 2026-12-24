@@ -188,7 +188,7 @@ impl ImageProcessor {
             effort: Some(4),
         });
 
-        let quality = opts.quality.unwrap_or(80).min(100).max(1);
+        let quality = opts.quality.unwrap_or(80).clamp(1, 100);
 
         // Convert to RGBA8 for WebP encoding
         let rgba_image = self.image.to_rgba8();
@@ -217,7 +217,7 @@ impl ImageProcessor {
     /// Convert to JPEG and return buffer
     #[napi]
     pub fn to_jpeg(&self, quality: Option<u32>) -> Result<Buffer> {
-        let _q = quality.unwrap_or(80).min(100).max(1);
+        let _q = quality.unwrap_or(80).clamp(1, 100);
 
         let mut buffer = Vec::new();
         let mut cursor = Cursor::new(&mut buffer);
@@ -245,6 +245,3 @@ impl ImageProcessor {
         Ok(Buffer::from(buffer))
     }
 }
-
-// Add webp dependency
-use webp;

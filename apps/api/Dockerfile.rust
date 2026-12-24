@@ -39,12 +39,17 @@ WORKDIR /app
 # Pinned pnpm: the lockfile is format 9.0 (pnpm 11.x). Never "latest" (a new major can break builds).
 RUN corepack enable && corepack prepare pnpm@11.5.1 --activate
 
-# Copy workspace package files
-COPY package.json pnpm-lock.yaml ./
+# Copy workspace manifests so pnpm --filter api resolves root pnpm-lock.yaml
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json ./apps/api/
+COPY apps/web/package.json ./apps/web/
+COPY apps/mobile/package.json ./apps/mobile/
+COPY rust-modules/image-processor/package.json ./rust-modules/image-processor/
+COPY rust-modules/excel-processor/package.json ./rust-modules/excel-processor/
+COPY rust-modules/text-utils/package.json ./rust-modules/text-utils/
 
-# Install all dependencies (including dev dependencies for build)
-RUN pnpm install --frozen-lockfile
+# Install api dependencies (including dev dependencies for build)
+RUN pnpm --filter api install --frozen-lockfile
 
 # Copy Rust compiled .node binaries from rust-builder stage
 COPY --from=rust-builder /app/rust-modules/image-processor/*.node \
@@ -98,18 +103,20 @@ ENV NODE_ENV=production
 
 RUN corepack enable && corepack prepare pnpm@11.5.1 --activate
 
-# Copy workspace package files
-COPY package.json pnpm-lock.yaml ./
+# Copy workspace manifests so pnpm --filter api resolves root pnpm-lock.yaml
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json ./apps/api/
+COPY apps/web/package.json ./apps/web/
+COPY apps/mobile/package.json ./apps/mobile/
+COPY rust-modules/image-processor/package.json ./rust-modules/image-processor/
+COPY rust-modules/excel-processor/package.json ./rust-modules/excel-processor/
+COPY rust-modules/text-utils/package.json ./rust-modules/text-utils/
 
-# Install production dependencies only
-WORKDIR /app/apps/api
-RUN pnpm install --prod --frozen-lockfile && pnpm store prune
-
-WORKDIR /app
+# Install production dependencies for api only
+RUN pnpm --filter api install --prod --frozen-lockfile && pnpm store prune
 
 # Copy built application from builder stage
-COPY --from=builder /app/apps/api/dist ./dist
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
 
 # Copy Rust modules (.node binaries + metadata)
 # image-processor module
@@ -142,6 +149,8 @@ COPY --from=builder /app/rust-modules/text-utils/index.d.ts \
 
 # Do not run the API as root.
 USER node
+
+WORKDIR /app/apps/api
 
 EXPOSE 4000
 
