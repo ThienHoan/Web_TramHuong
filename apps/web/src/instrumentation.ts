@@ -13,4 +13,20 @@ export async function register() {
   });
 }
 
-export const onRequestError = Sentry.captureRequestError;
+export const onRequestError: typeof Sentry.captureRequestError = (
+  error,
+  request,
+  errorContext
+) => {
+  // Ignore malformed FormData body errors from bots/scanners probing RSC / Server Action endpoints.
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'object' && error !== null && 'message' in error
+        ? String((error as { message: unknown }).message)
+        : '';
+  if (message.includes('Failed to parse body as FormData')) {
+    return;
+  }
+  return Sentry.captureRequestError(error, request, errorContext);
+};

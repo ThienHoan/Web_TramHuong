@@ -1,0 +1,247 @@
+﻿No projects matched the filters "F:\Web_TramHuong" in "F:\Web_TramHuong"
+Scope: all 6 workspace projects
+apps/api lint$ eslint "{src,apps,libs,test}/**/*.ts" --fix
+apps/web lint$ eslint
+apps/api lint: Done
+apps/web lint: F:\Web_TramHuong\apps\web\src\app\[locale]\admin\shipping\page.tsx
+apps/web lint:   130:5   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\app\[locale]\admin\shipping\page.tsx:130:5
+apps/web lint:   128 |   };
+apps/web lint:   129 |   useEffect(() => {
+apps/web lint: > 130 |     setAssignee("");
+apps/web lint:       |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   131 |     setRecipientName("");
+apps/web lint:   132 |     setRecipientPhone("");
+apps/web lint:   133 |     setRecipientAddress("");                                                                                     react-hooks/set-state-in-effect
+apps/web lint:   179:10  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\app\[locale]\admin\shipping\page.tsx:179:10
+apps/web lint:   177 |   }, [session, kind, state, page, limit, from, to, orderFilter]);
+apps/web lint:   178 |   useEffect(() => {
+apps/web lint: > 179 |     void load();
+apps/web lint:       |          ^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   180 |   }, [load]);
+apps/web lint:   181 |   const run = async (path: string, body: Record<string, unknown> = {}) => {
+apps/web lint:   182 |     setBusy(true);  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\app\[locale]\checkout\payment_select\page.tsx
+apps/web lint:   96:9  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\app\[locale]\checkout\payment_select\page.tsx:96:9
+apps/web lint:   94 |         )
+apps/web lint:   95 |           throw new Error("Invalid recipient");
+apps/web lint: > 96 |         setShippingInfo(parsed as ShippingInfo);
+apps/web lint:      |         ^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   97 |       } catch {
+apps/web lint:   98 |         localStorage.removeItem("checkout_shipping_info");
+apps/web lint:   99 |         router.push("/checkout");  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\app\[locale]\checkout\success\page.tsx
+apps/web lint:   6:17  warning  'CircleCheck' is defined but never used  @typescript-eslint/no-unused-vars
+apps/web lint: F:\Web_TramHuong\apps\web\src\app\[locale]\shipping\[orderId]\page.tsx
+apps/web lint:   80:10  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\app\[locale]\shipping\[orderId]\page.tsx:80:10
+apps/web lint:   78 |   }, [session, orderId, en]);
+apps/web lint:   79 |   useEffect(() => {
+apps/web lint: > 80 |     void load();
+apps/web lint:      |          ^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   81 |     if (!session) return;
+apps/web lint:   82 |     const channel = supabase
+apps/web lint:   83 |       .channel(`tracking:${orderId}`)  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\admin\AdminResourcePage.tsx
+apps/web lint:   138:9  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\admin\AdminResourcePage.tsx:138:9
+apps/web lint:   136 |       );
+apps/web lint:   137 |       if (Array.isArray(value))
+apps/web lint: > 138 |         setSaved(
+apps/web lint:       |         ^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   139 |           value
+apps/web lint:   140 |             .filter(
+apps/web lint:   141 |               (v): v is SavedView =>  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\admin\ShipmentPreparationDialog.tsx
+apps/web lint:   41:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\admin\ShipmentPreparationDialog.tsx:41:5
+apps/web lint:   39 |     if (!open) return;
+apps/web lint:   40 |     let live = true;
+apps/web lint: > 41 |     setError("");
+apps/web lint:      |     ^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   42 |     Promise.all([
+apps/web lint:   43 |       fetchWithAuth<{
+apps/web lint:   44 |         data: { key: string; data: { name: string; active: boolean } }[];  react-hooks/set-state-in-effect
+apps/web lint:   73:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\admin\ShipmentPreparationDialog.tsx:73:5
+apps/web lint:   71 |   }, [open]);
+apps/web lint:   72 |   useEffect(() => {
+apps/web lint: > 73 |     setWard("");
+apps/web lint:      |     ^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   74 |     setWards([]);
+apps/web lint:   75 |     if (!province || !open) return;
+apps/web lint:   76 |     let live = true;                                                     react-hooks/set-state-in-effect
+apps/web lint:   92:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\admin\ShipmentPreparationDialog.tsx:92:5
+apps/web lint:   90 |   }, [province, open, en]);
+apps/web lint:   91 |   useEffect(() => {
+apps/web lint: > 92 |     setShifts([]);
+apps/web lint:      |     ^^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   93 |     setShift("");
+apps/web lint:   94 |     if (!warehouse || !open) return;
+apps/web lint:   95 |     let live = true;                                  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\chat\ChatWidget.tsx
+apps/web lint:   67:13  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\chat\ChatWidget.tsx:67:13
+apps/web lint:   65 |     useEffect(() => {
+apps/web lint:   66 |         if (isPreview || isLanding || isCheckout || isFormPage) {
+apps/web lint: > 67 |             setShowWelcomeBubble(false);
+apps/web lint:      |             ^^^^^^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   68 |             return;
+apps/web lint:   69 |         }
+apps/web lint:   70 |         if (isOpen) {  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\checkout\OrderCelebration.tsx
+apps/web lint:   84:7  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\checkout\OrderCelebration.tsx:84:7
+apps/web lint:   82 |   useEffect(() => {
+apps/web lint:   83 |     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+apps/web lint: > 84 |       setVisible(false);
+apps/web lint:      |       ^^^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   85 |       return;
+apps/web lint:   86 |     }
+apps/web lint:   87 |     const timer = window.setTimeout(() => setVisible(false), 3800);  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\checkout\ShippingAddressFields.tsx
+apps/web lint:   75:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\checkout\ShippingAddressFields.tsx:75:5
+apps/web lint:   73 |     if (!value.provinceId) return;
+apps/web lint:   74 |     let live = true;
+apps/web lint: > 75 |     setWardsLoading(true);
+apps/web lint:      |     ^^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   76 |     fetchWithAuth<Option[]>(
+apps/web lint:   77 |       buildUrl("/shipping/addresses/wards", { provinceId: value.provinceId }),
+apps/web lint:   78 |     )  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\checkout\ShippingQuotePanel.tsx
+apps/web lint:   98:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\checkout\ShippingQuotePanel.tsx:98:5
+apps/web lint:    96 |   useEffect(() => {
+apps/web lint:    97 |     const run = ++generation.current;
+apps/web lint: >  98 |     setError("");
+apps/web lint:       |     ^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:    99 |     setQuote(null);
+apps/web lint:   100 |     onChange({ enabled, ready, quote: null });
+apps/web lint:   101 |     if (  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\reviews\ReviewsSection.tsx
+apps/web lint:   40:9  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\reviews\ReviewsSection.tsx:40:9
+apps/web lint:   38 |
+apps/web lint:   39 |     useEffect(() => {
+apps/web lint: > 40 |         fetchReviews();
+apps/web lint:      |         ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   41 |     }, [productId, fetchReviews]);
+apps/web lint:   42 |
+apps/web lint:   43 |     if (loading && reviews.length === 0) return <div className="py-8 text-center text-gray-400">Loading reviews...</div>;  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\traditional\TraditionalProductCatalog.tsx
+apps/web lint:   50:13  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\traditional\TraditionalProductCatalog.tsx:50:13
+apps/web lint:   48 |     useEffect(() => {
+apps/web lint:   49 |         if (minPriceParam !== priceInputs.min || maxPriceParam !== priceInputs.max) {
+apps/web lint: > 50 |             setPriceInputs({ min: minPriceParam, max: maxPriceParam });
+apps/web lint:      |             ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   51 |         }
+apps/web lint:   52 |         // eslint-disable-next-line react-hooks/exhaustive-deps -- Intentional: syncing local state with URL params, avoiding infinite loop
+apps/web lint:   53 |     }, [minPriceParam, maxPriceParam]);  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\traditional\checkout\TraditionalCheckout.tsx
+apps/web lint:   51:9  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\traditional\checkout\TraditionalCheckout.tsx:51:9
+apps/web lint:   49 |           field = (key: string) =>
+apps/web lint:   50 |             typeof info[key] === "string" ? (info[key] as string) : "";
+apps/web lint: > 51 |         setInitialInfo({
+apps/web lint:      |         ^^^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   52 |           name: field("name"),
+apps/web lint:   53 |           phone: field("phone"),
+apps/web lint:   54 |           email: field("email"),  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\ui\LoadingProgress.tsx
+apps/web lint:   16:5  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\ui\LoadingProgress.tsx:16:5
+apps/web lint:   14 |   useEffect(() => {
+apps/web lint:   15 |     // Reset progress on route change
+apps/web lint: > 16 |     setProgress(0)
+apps/web lint:      |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   17 |     setIsAnimating(true)
+apps/web lint:   18 |
+apps/web lint:   19 |     // Animate progress on navigation  react-hooks/set-state-in-effect
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\zen\ZenProductDetail.tsx
+apps/web lint:   82:13  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+apps/web lint: Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+apps/web lint: * Update external systems with the latest state from React.
+apps/web lint: * Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+apps/web lint: Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+apps/web lint: F:\Web_TramHuong\apps\web\src\components\zen\ZenProductDetail.tsx:82:13
+apps/web lint:   80 |     useEffect(() => {
+apps/web lint:   81 |         if (activeTab === 'reviews') {
+apps/web lint: > 82 |             fetchReviews();
+apps/web lint:      |             ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+apps/web lint:   83 |             // eslint-disable-next-line react-hooks/exhaustive-deps
+apps/web lint:   84 |         }
+apps/web lint:   85 |     }, [activeTab]);  react-hooks/set-state-in-effect
+apps/web lint:   83:13  warning  Unused eslint-disable directive (no problems were reported from 'react-hooks/exhaustive-deps')
+apps/web lint:   85:8   warning  React Hook useEffect has a missing dependency: 'fetchReviews'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      react-hooks/exhaustive-deps
+apps/web lint: ✖ 20 problems (0 errors, 20 warnings)
+apps/web lint:   0 errors and 1 warning potentially fixable with the `--fix` option.
+apps/web lint: Done
